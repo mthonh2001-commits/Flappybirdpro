@@ -26,7 +26,7 @@
         #leftControls { position: absolute; top: 15px; left: 15px; z-index: 10; display: flex; flex-direction: column; gap: 10px; }
         .flag-counter { background: rgba(0, 0, 0, 0.75); color: #ffd700; padding: 6px 14px; border-radius: 20px; font-weight: bold; border: 1px solid #ffd700; display: flex; align-items: center; gap: 5px; width: max-content; backdrop-filter: blur(5px); }
 
-        /* POPUP nền mặc định (Chế độ tối) */
+        /* POPUP nền mặc định (Chế độ tối khi được kích hoạt) */
         .popup { 
             display: none; 
             position: absolute; 
@@ -46,7 +46,7 @@
             border: 1px solid rgba(255,255,255,0.1);
         }
         
-        /* Class thay đổi giao diện sáng cho Popup */
+        /* Class cho giao diện sáng mặc định */
         .popup.light-theme {
             background: rgba(255, 255, 255, 0.95);
             color: #222;
@@ -147,12 +147,12 @@
         <button class="ui-btn" style="background: #ff4757; color: white; border: none; width: 100%; padding: 12px;" onclick="closeBanNotice()">Xác nhận & Thoát</button>
     </div>
 
-    <div id="settingsPopup" class="popup">
+    <div id="settingsPopup" class="popup light-theme">
         <span class="close-btn" onclick="togglePopup('settingsPopup')">X</span>
         <div class="popup-title">Cài Đặt</div>
         
         <div class="setting-item">
-            <label>Giao diện Sáng (Light Mode)</label>
+            <label>Giao diện Tối (Dark Mode)</label>
             <input type="checkbox" id="themeToggle" onchange="toggleTheme()">
         </div>
         
@@ -167,7 +167,7 @@
         </div>
     </div>
 
-    <div id="shopPopup" class="popup">
+    <div id="shopPopup" class="popup light-theme">
         <span class="close-btn" onclick="togglePopup('shopPopup')">X</span>
         <div class="popup-title">Cửa Hàng Vật Phẩm</div>
         <div class="shop-tabs">
@@ -206,7 +206,7 @@
         </div>
     </div>
 
-    <div id="authPopup" class="popup">
+    <div id="authPopup" class="popup light-theme">
         <span class="close-btn" onclick="togglePopup('authPopup')">X</span>
         <div class="auth-tabs">
             <div class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">Đăng Nhập</div>
@@ -227,7 +227,7 @@
         </div>
     </div>
 
-    <div id="leaderboardPopup" class="popup" style="width: 380px;">
+    <div id="leaderboardPopup" class="popup light-theme" style="width: 380px;">
         <span class="close-btn" onclick="togglePopup('leaderboardPopup')">X</span>
         <div class="popup-title">🏆 Bảng Xếp Hạng Thực Tế</div>
         <table class="lb-table">
@@ -272,7 +272,7 @@
         let score = 0;
         let flags = 0;
         let currentUser = "Khách"; 
-        let isLightTheme = false; // Trạng thái giao diện sáng/tối
+        let isLightTheme = true; // Đặt mặc định ban đầu là giao diện sáng
 
         let accountsDB = JSON.parse(localStorage.getItem('game_accounts_db')) || {}; 
         let bannedUsersMap = JSON.parse(localStorage.getItem('game_banned_users_map')) || {};
@@ -323,9 +323,10 @@
             }
         }
 
-        // HÀM CHUYỂN ĐỔI GIAO DIỆN SÁNG / TỐI
+        // HÀM CHUYỂN ĐỔI GIAO DIỆN SÁNG / TỐI (Điều chỉnh cho phù hợp nút gạt Dark Mode)
         function toggleTheme() {
-            isLightTheme = document.getElementById('themeToggle').checked;
+            // Khi chọn Dark Mode, isLightTheme sẽ bằng false và ngược lại
+            isLightTheme = !document.getElementById('themeToggle').checked;
             document.querySelectorAll('.popup').forEach(p => {
                 if (isLightTheme) {
                     p.classList.add('light-theme');
@@ -489,7 +490,6 @@
         function draw() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             
-            // THAY ĐỔI MÀU NỀN THEO CHẾ ĐỘ SÁNG / TỐI
             let skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
             if (isLightTheme) {
                 skyGrad.addColorStop(0, '#78c2ad'); skyGrad.addColorStop(0.6, '#b3ebd9'); skyGrad.addColorStop(1, '#f1fcf8');
@@ -547,7 +547,7 @@
                 ctx.lineTo(34, -4);
                 ctx.lineTo(32, 8);
                 ctx.lineTo(4, 14);
-                ctx.closePath(); ctx.fill();
+                closePath(); ctx.fill();
 
                 ctx.strokeStyle = '#f1c40f'; ctx.lineWidth = 4; ctx.lineCap = 'round';
                 ctx.shadowColor = '#f1c40f';
@@ -723,7 +723,6 @@
             draw();
         }
 
-        // HỆ THỐNG LỆNH ADMIN CONSOLE
         document.getElementById('adminConsole').addEventListener('keydown', function(e) {
             if(e.key === 'Enter') {
                 let cmd = this.value.trim();
