@@ -26,7 +26,6 @@
         #leftControls { position: absolute; top: 15px; left: 15px; z-index: 10; display: flex; flex-direction: column; gap: 10px; }
         .flag-counter { background: rgba(0, 0, 0, 0.75); color: #ffd700; padding: 6px 14px; border-radius: 20px; font-weight: bold; border: 1px solid #ffd700; display: flex; align-items: center; gap: 5px; width: max-content; backdrop-filter: blur(5px); }
 
-        /* POPUP nền mặc định (Chế độ tối khi được kích hoạt) */
         .popup { 
             display: none; 
             position: absolute; 
@@ -46,7 +45,6 @@
             border: 1px solid rgba(255,255,255,0.1);
         }
         
-        /* Class cho giao diện sáng mặc định */
         .popup.light-theme {
             background: rgba(255, 255, 255, 0.95);
             color: #222;
@@ -135,7 +133,7 @@
 
     <div id="rightControls">
         <button class="ui-btn" onclick="togglePopup('authPopup')" id="authBtn">👤 ID: Khách</button>
-        <button class="ui-btn" onclick="togglePopup('leaderboardPopup'); renderLeaderboard();">🏆 Bảng Xếp Hạng</button>
+        <button class="ui-btn" onclick="togglePopup('leaderboardPopup')">🏆 Bảng Xếp Hạng</button>
     </div>
 
     <div id="screenMessage">BẤM ĐỂ CHƠI</div>
@@ -272,7 +270,7 @@
         let score = 0;
         let flags = 0;
         let currentUser = "Khách"; 
-        let isLightTheme = true; // Đặt mặc định ban đầu là giao diện sáng
+        let isLightTheme = true; 
 
         let accountsDB = JSON.parse(localStorage.getItem('game_accounts_db')) || {}; 
         let bannedUsersMap = JSON.parse(localStorage.getItem('game_banned_users_map')) || {};
@@ -323,9 +321,7 @@
             }
         }
 
-        // HÀM CHUYỂN ĐỔI GIAO DIỆN SÁNG / TỐI (Điều chỉnh cho phù hợp nút gạt Dark Mode)
         function toggleTheme() {
-            // Khi chọn Dark Mode, isLightTheme sẽ bằng false và ngược lại
             isLightTheme = !document.getElementById('themeToggle').checked;
             document.querySelectorAll('.popup').forEach(p => {
                 if (isLightTheme) {
@@ -337,9 +333,12 @@
             draw();
         }
 
+        // TÍNH NĂNG KIỂM TRA BAN THỜI GIAN THỰC
         function checkBanStatus() {
             if (currentUser !== "Khách" && bannedUsersMap[currentUser] !== undefined) {
                 gameState = 'BANNED';
+                // Đóng tất cả các menu popup đang mở khi bị ban
+                document.querySelectorAll('.popup').forEach(p => p.style.display = 'none');
                 document.getElementById('screenMessage').innerHTML = `<span style="color:#ff4757; font-size:32px; font-weight:bold;">TÀI KHOẢN ĐÃ BỊ KHÓA ❌</span>`;
                 document.getElementById('banNoticeReason').innerText = bannedUsersMap[currentUser] || "Bạn bị cấm không có lý do cụ thể từ nhà quản trị.";
                 document.getElementById('banNoticeBox').style.display = 'block';
@@ -394,7 +393,23 @@
             }
         }, 1000);
 
+        // Theo dõi bộ nhớ Storage từ tab Admin khác (Thời gian thực đồng bộ)
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'game_banned_users_map') {
+                bannedUsersMap = JSON.parse(e.newValue) || {};
+                checkBanStatus();
+            }
+            if (e.key === 'game_accounts_db') {
+                accountsDB = JSON.parse(e.newValue) || {};
+                if (document.getElementById('leaderboardPopup').style.display === 'block') {
+                    renderLeaderboard();
+                }
+            }
+        });
+
         function gameLoop() {
+            // Kiểm tra trạng thái BAN liên tục từng khung hình
+            if (checkBanStatus()) return; 
             if (gameState !== 'PLAYING') return; 
             update(); draw();
             requestAnimationFrame(gameLoop);
@@ -547,7 +562,7 @@
                 ctx.lineTo(34, -4);
                 ctx.lineTo(32, 8);
                 ctx.lineTo(4, 14);
-                closePath(); ctx.fill();
+                ctx.closePath(); ctx.fill();
 
                 ctx.strokeStyle = '#f1c40f'; ctx.lineWidth = 4; ctx.lineCap = 'round';
                 ctx.shadowColor = '#f1c40f';
@@ -627,7 +642,7 @@
             if (code === 'cheat.game') { 
                 document.getElementById('cheatMenu').style.display = 'block'; 
                 togglePopup('settingsPopup'); 
-            } else { alert("Mã sai!"); }
+            }
             document.getElementById('codeInput').value = '';
         }
 
@@ -668,11 +683,11 @@
             let pw = document.getElementById('regPw').value;
             let cpw = document.getElementById('regConfirmPw').value;
 
-            if (id.toLowerCase() === "khách") { alert("Không thể đăng ký tên ID này!"); return; }
-            if (id === "adminflappygame") { alert("Tài khoản hệ thống tối cao được bảo vệ, không thể tạo mới!"); return; }
-            if(!id || !pw || !cpw) { alert("Vui lòng nhập đầy đủ thông tin!"); return; }
-            if(accountsDB[id]) { alert("ID này đã được đăng ký! Vui lòng chọn tên khác."); return; }
-            if(pw !== cpw) { alert("Mật khẩu xác nhận không chính xác!"); return; }
+            if (id.toLowerCase() === "khách") return;
+            if (id === "adminflappygame") return;
+            if(!id || !pw || !cpw) return;
+            if(accountsDB[id]) return;
+            if(pw !== cpw) return;
 
             accountsDB[id] = { 
                 password: pw, 
@@ -682,7 +697,8 @@
                 equipped: { skin: 'normal', hat: 'none', aura: 'none' }
             };
             localStorage.setItem('game_accounts_db', JSON.stringify(accountsDB));
-            alert("Đăng ký thành công tài khoản ID mới!");
+            // Tự động cập nhật bảng xếp hạng thực tế
+            renderLeaderboard();
             switchAuthTab('login');
         }
 
@@ -690,7 +706,7 @@
             let id = document.getElementById('loginId').value.trim();
             let pw = document.getElementById('loginPw').value;
 
-            if(!id || !pw) { alert("Hãy nhập đủ ID và Mật khẩu!"); return; }
+            if(!id || !pw) return;
 
             if (id === "adminflappygame") {
                 currentUser = id;
@@ -700,12 +716,11 @@
                 togglePopup('authPopup');
                 updateUI();
                 draw();
-                alert("👑 Quyền trượng tối cao xác nhận! Chào mừng chủ nhân [adminflappygame]!");
                 return;
             }
 
-            if(!accountsDB[id] && bannedUsersMap[id] === undefined) { alert("Sai tên tài khoản hoặc mật khẩu!"); return; }
-            if(accountsDB[id] && accountsDB[id].password !== pw) { alert("Sai tên tài khoản hoặc mật khẩu!"); return; }
+            if(!accountsDB[id] && bannedUsersMap[id] === undefined) return;
+            if(accountsDB[id] && accountsDB[id].password !== pw) return;
 
             currentUser = id;
             flags = accountsDB[id] ? (accountsDB[id].flags || 0) : 0;
@@ -726,16 +741,15 @@
         document.getElementById('adminConsole').addEventListener('keydown', function(e) {
             if(e.key === 'Enter') {
                 let cmd = this.value.trim();
-                if(!cmd.startsWith('/')) { alert("Lệnh Console phải bắt đầu bằng dấu '/'"); return; }
+                if(!cmd.startsWith('/')) return;
                 
                 let parts = cmd.split(' ');
                 let action = parts[0];
 
                 if(action === '/ban') {
                     let targetId = parts[1];
-                    if(!targetId) { alert("Cú pháp: /ban [id] [tin nhắn]"); return; }
-                    if(targetId.toLowerCase() === "khách" || targetId === "adminflappygame") { alert("Không thể ban tài khoản hệ thống này!"); this.value = ''; return; }
-                    if(targetId === currentUser) { alert("Không thể tự BAN bản thân!"); return; }
+                    if(!targetId) return;
+                    if(targetId.toLowerCase() === "khách" || targetId === "adminflappygame") { this.value = ''; return; }
                     
                     let reasonMsg = parts.slice(2).join(' ').trim();
                     if(!reasonMsg) reasonMsg = "Tài khoản của bạn đã vi phạm chính sách cộng đồng hệ thống.";
@@ -747,11 +761,14 @@
                         delete accountsDB[targetId]; 
                         localStorage.setItem('game_accounts_db', JSON.stringify(accountsDB));
                     }
-                    alert(`🔥 Lệnh Tối Cao: Đã trục xuất hoàn toàn [${targetId}].`);
+                    
+                    // NÂNG CẤP: Nếu admin tự ban chính mình hoặc tài khoản đang mở ở tab này bị ban, thực hiện dừng luôn lập tức
+                    checkBanStatus();
+                    renderLeaderboard();
                 } 
                 else if(action === '/unban') {
                     let targetId = parts[1];
-                    if(!targetId) { alert("Cú pháp chuẩn: /unban [id]"); return; }
+                    if(!targetId) return;
                     if(targetId.toLowerCase() === "khách") { this.value = ''; return; }
 
                     if(bannedUsersMap[targetId] !== undefined) {
@@ -759,32 +776,28 @@
                         localStorage.setItem('game_banned_users_map', JSON.stringify(bannedUsersMap));
                         accountsDB[targetId] = { password: "123", flags: 0, score: 0, owned: ['skin_normal', 'hat_none', 'aura_none'], equipped: { skin: 'normal', hat: 'none', aura: 'none' } };
                         localStorage.setItem('game_accounts_db', JSON.stringify(accountsDB));
-                        alert(`🔓 Đã gỡ BAN thành công cho ID [${targetId}]!`);
-                    } else {
-                        alert(`Tài khoản [${targetId}] không nằm trong danh sách đen!`);
+                        renderLeaderboard();
                     }
                 }
                 else if(action === '/flag') {
                     let amount = parseInt(parts[1]);
                     let targetId = parts[2];
-                    if(isNaN(amount) || !targetId) { alert("Cú pháp chuẩn: /flag [số lượng] [id]"); return; }
-                    if(targetId.toLowerCase() === "khách") { alert("Không thể tương tác dữ liệu với tài khoản Khách!"); this.value = ''; return; }
-                    if(targetId === "adminflappygame") { alert("Tài khoản admin tối cao đã có vô hạn cờ!"); this.value = ''; return; }
-                    if(!accountsDB[targetId]) { alert("ID tài khoản không tồn tại!"); return; }
+                    if(isNaN(amount) || !targetId) return;
+                    if(targetId.toLowerCase() === "khách") { this.value = ''; return; }
+                    if(targetId === "adminflappygame") { this.value = ''; return; }
+                    if(!accountsDB[targetId]) return;
                     accountsDB[targetId].flags = (accountsDB[targetId].flags || 0) + amount;
                     localStorage.setItem('game_accounts_db', JSON.stringify(accountsDB));
                     if(targetId === currentUser) flags = accountsDB[currentUser].flags;
-                    alert(`Đã cộng ${amount} 🚩 cho tài khoản [${targetId}]`);
                 } 
                 else if(action === '/full') {
                     let targetId = parts[1];
-                    if(!targetId) { alert("Cú pháp: /full [id]"); return; }
-                    if(targetId.toLowerCase() === "khách") { alert("Không thể mở khóa vĩnh viễn cho tài khoản Khách!"); this.value = ''; return; }
+                    if(!targetId) return;
+                    if(targetId.toLowerCase() === "khách") { this.value = ''; return; }
                     if(targetId === "adminflappygame") { this.value = ''; return; }
-                    if(!accountsDB[targetId]) { alert("ID người chơi không tồn tại!"); return; }
+                    if(!accountsDB[targetId]) return;
                     accountsDB[targetId].owned = ['skin_normal', 'skin_phoenix', 'skin_gold', 'skin_bat', 'skin_cyber', 'hat_none', 'hat_cap', 'hat_witch', 'hat_magic', 'hat_astro', 'hat_devil', 'aura_none', 'aura_fire', 'aura_ice', 'aura_dark', 'aura_aurora', 'aura_nebula'];
                     localStorage.setItem('game_accounts_db', JSON.stringify(accountsDB));
-                    alert(`Đã mở khóa FULL shop cho tài khoản [${targetId}]!`);
                 }
                 this.value = '';
                 updateUI();
@@ -797,11 +810,14 @@
                 accountsDB[currentUser].equipped = currentEquip; 
                 if(score > (accountsDB[currentUser].score || 0)) {
                     accountsDB[currentUser].score = score;
+                    // TỰ ĐỘNG CẬP NHẬT BẢNG XẾP HẠNG THỜI GIAN THỰC (Khi điểm số tăng vượt kỷ lục cũ)
+                    renderLeaderboard();
                 }
                 localStorage.setItem('game_accounts_db', JSON.stringify(accountsDB));
             }
         }
 
+        // THỜI GIAN THỰC: Tạo bảng xếp hạng động mà không cần tải lại trang
         function renderLeaderboard() {
             let html = ''; let sortedArr = [];
             for(let id in accountsDB) { 
@@ -854,7 +870,7 @@
         }
 
         function buyItem(type, item, cost) {
-            if(currentUser === "Khách") { alert("Đăng nhập tài khoản ID để mua sắm vĩnh viễn!"); return; }
+            if(currentUser === "Khách") return;
             if(currentUser === "adminflappygame") { equipItem(type, item); return; }
             let key = type + '_' + item;
             let currentOwned = accountsDB[currentUser].owned;
@@ -862,14 +878,14 @@
             if (flags >= cost) {
                 flags -= cost; currentOwned.push(key);
                 updateUserData(); updateUI(); equipItem(type, item);
-            } else { alert("Không đủ cờ 🚩!"); }
+            }
         }
 
         function equipItem(type, item) {
             if (currentUser !== "adminflappygame") {
                 let currentOwned = (currentUser !== "Khách" && accountsDB[currentUser]) ? accountsDB[currentUser].owned : ['skin_normal', 'hat_none', 'aura_none'];
                 if(item !== 'normal' && item !== 'none' && !currentOwned.includes(type + '_' + item) && !cheats.isAdmin) {
-                    alert("Bạn chưa sở hữu món đồ này!"); return;
+                    return;
                 }
             }
             currentEquip[type] = item; 
@@ -880,7 +896,21 @@
         function toggleGodMode() { cheats.godMode = document.getElementById('godModeToggle').checked; }
         function changeSpeed(id, max) { let v = parseFloat(document.getElementById(id).value); if(v>max) v=max; cheats.speed = v || 3.5; }
         function toggleMenuBody(id) { let b = document.getElementById(id + 'Body'); b.style.display = b.style.display === 'none' ? 'flex' : 'none'; }
-        function togglePopup(id) { let e = document.getElementById(id); let vis = e.style.display === 'block'; document.querySelectorAll('.popup').forEach(p => p.style.display = 'none'); e.style.display = vis ? 'none' : 'block'; if (!vis && gameState === 'PLAYING') togglePause(); }
+        
+        // CẬP NHẬT: Tự động kết xuất bảng xếp hạng mỗi khi mở popup lên mà không phụ thuộc sự kiện load trang
+        function togglePopup(id) { 
+            let e = document.getElementById(id); 
+            let vis = e.style.display === 'block'; 
+            document.querySelectorAll('.popup').forEach(p => p.style.display = 'none'); 
+            e.style.display = vis ? 'none' : 'block'; 
+            
+            if (id === 'leaderboardPopup' && !vis) {
+                renderLeaderboard();
+            }
+            
+            if (!vis && gameState === 'PLAYING') togglePause(); 
+        }
+        
         function switchTab(t) { document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); document.querySelectorAll('.shop-content').forEach(c => c.classList.remove('active')); event.currentTarget.classList.add('active'); document.getElementById('tab-' + t).classList.add('active'); }
 
         let activeDragElement = null; let dragOffsetX = 0; let dragOffsetY = 0;
@@ -889,6 +919,7 @@
         function dragEnd() { document.removeEventListener('mousemove', dragMove); document.removeEventListener('mouseup', dragEnd); activeDragElement = null; }
 
         resizeCanvas();
+        renderLeaderboard();
         updateUI();
     </script>
 </body>
