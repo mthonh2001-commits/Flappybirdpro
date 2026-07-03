@@ -262,6 +262,193 @@
         </div>
     </div>
 
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, set, get, child, onValue, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // Cấu hình Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyCexj41gCHp4ZaWiYexgTNM5O29lykrlkM",
+            authDomain: "flappyfungame.firebaseapp.com",
+            databaseURL: "https://flappyfungame-default-rtdb.firebaseio.com/",
+            projectId: "flappyfungame",
+            storageBucket: "flappyfungame.firebasestorage.app",
+            messagingSenderId: "838607331238",
+            appId: "1:838607331238:web:d151bdc4a4ed46d746b967",
+            measurementId: "G-0CT4RB1JRG"
+        };
+
+        // Khởi tạo Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // 1. LẮNG NGHE ĐỒNG BỘ TÀI KHOẢN VÀ BẢNG XẾP HẠNG THỜI GIAN THỰC
+        const accountsRef = ref(db, 'accounts');
+        onValue(accountsRef, (snapshot) => {
+            accountsDB = snapshot.val() || {};
+            // Tự động render lại bảng xếp hạng bất cứ khi nào dữ liệu trên Firebase thay đổi
+            renderLeaderboard();
+            updateUI();
+        });
+
+        // 2. LẮNG NGHE DANH SÁCH BAN THỜI GIAN THỰC TỪ CLOUD
+        const bannedRef = ref(db, 'banned_users');
+        onValue(bannedRef, (snapshot) => {
+            bannedUsersMap = snapshot.val() || {};
+            checkBanStatus();
+        });
+
+        // 3. ĐĂNG KÝ TÀI KHOẢN TRỰC TIẾP LÊN MÁY CHỦ CLOUD
+        window.handleRegister = function() {
+            let id = document.getElementById('regId').value.trim();
+            let pw = document.getElementById('regPw').value;
+            let cpw = document.getElementById('regConfirmPw').value;
+
+            if (id.toLowerCase() === "khách" || id === "adminflappygame" || !id || !pw || !cpw || pw !== cpw) {
+                alert("Thông tin đăng ký không hợp lệ hoặc mật khẩu không khớp!");
+                return;
+            }
+
+            const dbRef = ref(db);
+            get(child(dbRef, `accounts/${id}`)).then((snapshot) => {
+                if (snapshot.exists()) {
+                    alert("Tên tài khoản (ID) này đã tồn tại!");
+                } else {
+                    set(ref(db, 'accounts/' + id), { 
+                        password: pw, 
+                        flags: 0, 
+                        score: 0, 
+                        owned: ['skin_normal', 'hat_none', 'aura_none'],
+                        equipped: { skin: 'normal', hat: 'none', aura: 'none' }
+                    }).then(() => {
+                        alert("Đăng ký tài khoản thành công!");
+                        switchAuthTab('login');
+                    });
+                }
+            }).catch((err) => { alert("Lỗi kết nối Firebase: " + err.message); });
+        }
+
+        // 4. ĐĂNG NHẬP XÁC THỰC TỪ FIREBASE
+        window.handleLogin = function() {
+            let id = document.getElementById('loginId').value.trim();
+            let pw = document.getElementById('loginPw').value;
+
+            if(!id || !pw) return;
+
+            if (id === "adminflappygame") {
+                currentUser = id;
+                flags = 999999;
+                activateAdminEffects();
+                currentEquip = { skin: 'dragon', hat: 'crown', aura: 'god' };
+                togglePopup('authPopup');
+                updateUI();
+                draw();
+                return;
+            }
+
+            if(bannedUsersMap[id] !== undefined) {
+                alert("Tài khoản này hiện đang bị khóa!");
+                return;
+            }
+
+            const dbRef = ref(db);
+            get(child(dbRef, `accounts/${id}`)).then((snapshot) => {
+                if (snapshot.exists()) {
+                    const userData = snapshot.val();
+                    if (userData.password === pw) {
+                        currentUser = id;
+                        flags = userData.flags || 0;
+                        deactivateAdminEffects();
+                        
+                        if(userData.equipped) {
+                            currentEquip = userData.equipped;
+                        } else {
+                            currentEquip = { skin: 'normal', hat: 'none', aura: 'none' };
+                        }
+
+                        togglePopup('authPopup');
+                        updateUI();
+                        checkBanStatus();
+                        draw();
+                    } else {
+                        alert("Mật khẩu không chính xác!");
+                    }
+                } else {
+                    alert("Tài khoản không tồn tại trên hệ thống cloud!");
+                }
+            }).catch((err) => { alert("Lỗi kết nối Firebase: " + err.message); });
+        }
+
+        // 5. ĐỒNG BỘ TIẾN TRÌNH CHƠI, ĐIỂM SỐ, VẬT PHẨM LÊN ĐÁM MÂY
+        window.updateUserData = function() {
+            if(currentUser !== "Khách" && currentUser !== "adminflappygame" && accountsDB[currentUser]) {
+                accountsDB[currentUser].flags = flags;
+                accountsDB[currentUser].equipped = currentEquip; 
+                if(score > (accountsDB[currentUser].score || 0)) {
+                    accountsDB[currentUser].score = score;
+                }
+                set(ref(db, 'accounts/' + currentUser), accountsDB[currentUser]);
+            }
+        }
+
+        // 6. NÂNG CẤP LỆNH CONSOLE CHO ADMIN HOẠT ĐỘNG THỜI GIAN THỰC LÊN CLOUD
+        document.getElementById('adminConsole').addEventListener('keydown', function(e) {
+            if(e.key === 'Enter') {
+                let cmd = this.value.trim();
+                if(!cmd.startsWith('/')) return;
+                
+                let parts = cmd.split(' ');
+                let action = parts[0];
+
+                if(action === '/ban') {
+                    let targetId = parts[1];
+                    if(!targetId || targetId.toLowerCase() === "khách" || targetId === "adminflappygame") { this.value = ''; return; }
+                    
+                    let reasonMsg = parts.slice(2).join(' ').trim() || "Tài khoản của bạn đã vi phạm chính sách cộng đồng hệ thống.";
+
+                    set(ref(db, 'banned_users/' + targetId), reasonMsg).then(() => {
+                        remove(ref(db, 'accounts/' + targetId));
+                    });
+                } 
+                else if(action === '/unban') {
+                    let targetId = parts[1];
+                    if(!targetId || targetId.toLowerCase() === "khách") { this.value = ''; return; }
+
+                    remove(ref(db, 'banned_users/' + targetId)).then(() => {
+                        set(ref(db, 'accounts/' + targetId), { 
+                            password: "123", 
+                            flags: 0, 
+                            score: 0, 
+                            owned: ['skin_normal', 'hat_none', 'aura_none'], 
+                            equipped: { skin: 'normal', hat: 'none', aura: 'none' } 
+                        });
+                    });
+                }
+                else if(action === '/flag') {
+                    let amount = parseInt(parts[1]);
+                    let targetId = parts[2];
+                    if(isNaN(amount) || !targetId || targetId.toLowerCase() === "khách" || targetId === "adminflappygame") { this.value = ''; return; }
+                    
+                    if(accountsDB[targetId]) {
+                        let currentFlags = (accountsDB[targetId].flags || 0) + amount;
+                        set(ref(db, 'accounts/' + targetId + '/flags'), currentFlags);
+                    }
+                } 
+                else if(action === '/full') {
+                    let targetId = parts[1];
+                    if(!targetId || targetId.toLowerCase() === "khách" || targetId === "adminflappygame") { this.value = ''; return; }
+                    
+                    if(accountsDB[targetId]) {
+                        const fullItems = ['skin_normal', 'skin_phoenix', 'skin_gold', 'skin_bat', 'skin_cyber', 'hat_none', 'hat_cap', 'hat_witch', 'hat_magic', 'hat_astro', 'hat_devil', 'aura_none', 'aura_fire', 'aura_ice', 'aura_dark', 'aura_aurora', 'aura_nebula'];
+                        set(ref(db, 'accounts/' + targetId + '/owned'), fullItems);
+                    }
+                }
+                this.value = '';
+                updateUI();
+            }
+        });
+    </script>
+
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
@@ -272,8 +459,8 @@
         let currentUser = "Khách"; 
         let isLightTheme = true; 
 
-        let accountsDB = JSON.parse(localStorage.getItem('game_accounts_db')) || {}; 
-        let bannedUsersMap = JSON.parse(localStorage.getItem('game_banned_users_map')) || {};
+        let accountsDB = {}; 
+        let bannedUsersMap = {};
 
         let currentEquip = { skin: 'normal', hat: 'none', aura: 'none' };
         let cheats = { godMode: false, speed: 3.5, isAdmin: false };
@@ -333,11 +520,9 @@
             draw();
         }
 
-        // TÍNH NĂNG KIỂM TRA BAN THỜI GIAN THỰC
         function checkBanStatus() {
             if (currentUser !== "Khách" && bannedUsersMap[currentUser] !== undefined) {
                 gameState = 'BANNED';
-                // Đóng tất cả các menu popup đang mở khi bị ban
                 document.querySelectorAll('.popup').forEach(p => p.style.display = 'none');
                 document.getElementById('screenMessage').innerHTML = `<span style="color:#ff4757; font-size:32px; font-weight:bold;">TÀI KHOẢN ĐÃ BỊ KHÓA ❌</span>`;
                 document.getElementById('banNoticeReason').innerText = bannedUsersMap[currentUser] || "Bạn bị cấm không có lý do cụ thể từ nhà quản trị.";
@@ -393,22 +578,7 @@
             }
         }, 1000);
 
-        // Theo dõi bộ nhớ Storage từ tab Admin khác (Thời gian thực đồng bộ)
-        window.addEventListener('storage', (e) => {
-            if (e.key === 'game_banned_users_map') {
-                bannedUsersMap = JSON.parse(e.newValue) || {};
-                checkBanStatus();
-            }
-            if (e.key === 'game_accounts_db') {
-                accountsDB = JSON.parse(e.newValue) || {};
-                if (document.getElementById('leaderboardPopup').style.display === 'block') {
-                    renderLeaderboard();
-                }
-            }
-        });
-
         function gameLoop() {
-            // Kiểm tra trạng thái BAN liên tục từng khung hình
             if (checkBanStatus()) return; 
             if (gameState !== 'PLAYING') return; 
             update(); draw();
@@ -678,146 +848,6 @@
             }
         }
 
-        function handleRegister() {
-            let id = document.getElementById('regId').value.trim();
-            let pw = document.getElementById('regPw').value;
-            let cpw = document.getElementById('regConfirmPw').value;
-
-            if (id.toLowerCase() === "khách") return;
-            if (id === "adminflappygame") return;
-            if(!id || !pw || !cpw) return;
-            if(accountsDB[id]) return;
-            if(pw !== cpw) return;
-
-            accountsDB[id] = { 
-                password: pw, 
-                flags: 0, 
-                score: 0, 
-                owned: ['skin_normal', 'hat_none', 'aura_none'],
-                equipped: { skin: 'normal', hat: 'none', aura: 'none' }
-            };
-            localStorage.setItem('game_accounts_db', JSON.stringify(accountsDB));
-            // Tự động cập nhật bảng xếp hạng thực tế
-            renderLeaderboard();
-            switchAuthTab('login');
-        }
-
-        function handleLogin() {
-            let id = document.getElementById('loginId').value.trim();
-            let pw = document.getElementById('loginPw').value;
-
-            if(!id || !pw) return;
-
-            if (id === "adminflappygame") {
-                currentUser = id;
-                flags = 999999;
-                activateAdminEffects();
-                currentEquip = { skin: 'dragon', hat: 'crown', aura: 'god' };
-                togglePopup('authPopup');
-                updateUI();
-                draw();
-                return;
-            }
-
-            if(!accountsDB[id] && bannedUsersMap[id] === undefined) return;
-            if(accountsDB[id] && accountsDB[id].password !== pw) return;
-
-            currentUser = id;
-            flags = accountsDB[id] ? (accountsDB[id].flags || 0) : 0;
-            deactivateAdminEffects();
-            
-            if(accountsDB[currentUser].equipped) {
-                currentEquip = accountsDB[currentUser].equipped;
-            } else {
-                currentEquip = { skin: 'normal', hat: 'none', aura: 'none' };
-            }
-
-            togglePopup('authPopup');
-            updateUI();
-            checkBanStatus();
-            draw();
-        }
-
-        document.getElementById('adminConsole').addEventListener('keydown', function(e) {
-            if(e.key === 'Enter') {
-                let cmd = this.value.trim();
-                if(!cmd.startsWith('/')) return;
-                
-                let parts = cmd.split(' ');
-                let action = parts[0];
-
-                if(action === '/ban') {
-                    let targetId = parts[1];
-                    if(!targetId) return;
-                    if(targetId.toLowerCase() === "khách" || targetId === "adminflappygame") { this.value = ''; return; }
-                    
-                    let reasonMsg = parts.slice(2).join(' ').trim();
-                    if(!reasonMsg) reasonMsg = "Tài khoản của bạn đã vi phạm chính sách cộng đồng hệ thống.";
-
-                    bannedUsersMap[targetId] = reasonMsg;
-                    localStorage.setItem('game_banned_users_map', JSON.stringify(bannedUsersMap));
-
-                    if (accountsDB[targetId]) {
-                        delete accountsDB[targetId]; 
-                        localStorage.setItem('game_accounts_db', JSON.stringify(accountsDB));
-                    }
-                    
-                    // NÂNG CẤP: Nếu admin tự ban chính mình hoặc tài khoản đang mở ở tab này bị ban, thực hiện dừng luôn lập tức
-                    checkBanStatus();
-                    renderLeaderboard();
-                } 
-                else if(action === '/unban') {
-                    let targetId = parts[1];
-                    if(!targetId) return;
-                    if(targetId.toLowerCase() === "khách") { this.value = ''; return; }
-
-                    if(bannedUsersMap[targetId] !== undefined) {
-                        delete bannedUsersMap[targetId];
-                        localStorage.setItem('game_banned_users_map', JSON.stringify(bannedUsersMap));
-                        accountsDB[targetId] = { password: "123", flags: 0, score: 0, owned: ['skin_normal', 'hat_none', 'aura_none'], equipped: { skin: 'normal', hat: 'none', aura: 'none' } };
-                        localStorage.setItem('game_accounts_db', JSON.stringify(accountsDB));
-                        renderLeaderboard();
-                    }
-                }
-                else if(action === '/flag') {
-                    let amount = parseInt(parts[1]);
-                    let targetId = parts[2];
-                    if(isNaN(amount) || !targetId) return;
-                    if(targetId.toLowerCase() === "khách") { this.value = ''; return; }
-                    if(targetId === "adminflappygame") { this.value = ''; return; }
-                    if(!accountsDB[targetId]) return;
-                    accountsDB[targetId].flags = (accountsDB[targetId].flags || 0) + amount;
-                    localStorage.setItem('game_accounts_db', JSON.stringify(accountsDB));
-                    if(targetId === currentUser) flags = accountsDB[currentUser].flags;
-                } 
-                else if(action === '/full') {
-                    let targetId = parts[1];
-                    if(!targetId) return;
-                    if(targetId.toLowerCase() === "khách") { this.value = ''; return; }
-                    if(targetId === "adminflappygame") { this.value = ''; return; }
-                    if(!accountsDB[targetId]) return;
-                    accountsDB[targetId].owned = ['skin_normal', 'skin_phoenix', 'skin_gold', 'skin_bat', 'skin_cyber', 'hat_none', 'hat_cap', 'hat_witch', 'hat_magic', 'hat_astro', 'hat_devil', 'aura_none', 'aura_fire', 'aura_ice', 'aura_dark', 'aura_aurora', 'aura_nebula'];
-                    localStorage.setItem('game_accounts_db', JSON.stringify(accountsDB));
-                }
-                this.value = '';
-                updateUI();
-            }
-        });
-
-        function updateUserData() {
-            if(currentUser !== "Khách" && currentUser !== "adminflappygame" && accountsDB[currentUser]) {
-                accountsDB[currentUser].flags = flags;
-                accountsDB[currentUser].equipped = currentEquip; 
-                if(score > (accountsDB[currentUser].score || 0)) {
-                    accountsDB[currentUser].score = score;
-                    // TỰ ĐỘNG CẬP NHẬT BẢNG XẾP HẠNG THỜI GIAN THỰC (Khi điểm số tăng vượt kỷ lục cũ)
-                    renderLeaderboard();
-                }
-                localStorage.setItem('game_accounts_db', JSON.stringify(accountsDB));
-            }
-        }
-
-        // THỜI GIAN THỰC: Tạo bảng xếp hạng động mà không cần tải lại trang
         function renderLeaderboard() {
             let html = ''; let sortedArr = [];
             for(let id in accountsDB) { 
@@ -897,7 +927,6 @@
         function changeSpeed(id, max) { let v = parseFloat(document.getElementById(id).value); if(v>max) v=max; cheats.speed = v || 3.5; }
         function toggleMenuBody(id) { let b = document.getElementById(id + 'Body'); b.style.display = b.style.display === 'none' ? 'flex' : 'none'; }
         
-        // CẬP NHẬT: Tự động kết xuất bảng xếp hạng mỗi khi mở popup lên mà không phụ thuộc sự kiện load trang
         function togglePopup(id) { 
             let e = document.getElementById(id); 
             let vis = e.style.display === 'block'; 
