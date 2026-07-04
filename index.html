@@ -7,24 +7,27 @@
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body, html { width: 100%; height: 100%; overflow: hidden; background-color: #000; }
-        #gameCanvas { display: block; width: 100vw; height: 100vh; }
+        #gameCanvas { display: block; width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; z-index: 1; }
         
         .ui-btn { 
             background: linear-gradient(135deg, #f0d060, #e0b030); 
             border: 2px solid #fff; 
             border-radius: 20px; 
-            padding: 8px 16px; 
+            padding: 8px 14px; 
             cursor: pointer; 
             font-weight: bold; 
-            font-size: 13px; 
+            font-size: 15px; 
             color: #333;
             box-shadow: 0 4px 10px rgba(0,0,0,0.3); 
             transition: all 0.1s ease; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .ui-btn:active { transform: translateY(2px); box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
 
         #leftControls { position: absolute; top: 15px; left: 15px; z-index: 10; display: flex; flex-direction: column; gap: 10px; }
-        .flag-counter { background: rgba(0, 0, 0, 0.75); color: #ffd700; padding: 6px 14px; border-radius: 20px; font-weight: bold; border: 1px solid #ffd700; display: flex; align-items: center; gap: 5px; width: max-content; backdrop-filter: blur(5px); }
+        .flag-counter { background: rgba(0, 0, 0, 0.75); color: #ffd700; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 13px; border: 1px solid #ffd700; display: flex; align-items: center; gap: 5px; width: max-content; backdrop-filter: blur(5px); }
 
         .popup { 
             display: none; 
@@ -36,8 +39,8 @@
             color: #fff;
             border-radius: 16px; 
             padding: 24px; 
-            width: 380px; 
-            max-height: 80vh; 
+            width: 360px; 
+            max-height: 85vh; 
             overflow-y: auto; 
             z-index: 100; 
             box-shadow: 0 20px 40px rgba(0,0,0,0.6); 
@@ -55,7 +58,7 @@
         .popup.light-theme .shop-item { border-bottom: 1px solid #eee; }
         .popup.light-theme .lb-table td { background: #f8f9fa; color: #333; }
 
-        .popup-title { font-size: 20px; font-weight: 800; margin-bottom: 15px; text-align: center; text-transform: uppercase; letter-spacing: 1px; color: #fff; }
+        .popup-title { font-size: 18px; font-weight: 800; margin-bottom: 15px; text-align: center; text-transform: uppercase; letter-spacing: 1px; color: #fff; }
         .close-btn { float: right; cursor: pointer; color: #ff4757; font-weight: bold; font-size: 18px; }
 
         .ban-notice-box {
@@ -68,28 +71,28 @@
             border: 3px solid #ff4757;
             border-radius: 16px;
             padding: 30px;
-            width: 380px;
+            width: 360px;
             z-index: 500;
             text-align: center;
             box-shadow: 0 25px 50px rgba(255, 71, 87, 0.4);
         }
-        .ban-title { color: #ff4757; font-size: 24px; font-weight: 900; margin-bottom: 15px; letter-spacing: 1px; }
+        .ban-title { color: #ff4757; font-size: 22px; font-weight: 900; margin-bottom: 15px; letter-spacing: 1px; }
         .ban-reason { background: #fff; border-left: 4px solid #ff4757; padding: 15px; border-radius: 6px; text-align: left; color: #333; font-weight: 600; font-size: 14px; margin-bottom: 20px; white-space: pre-wrap; word-wrap: break-word; }
 
-        .setting-item { margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
-        .code-section { margin-top: 15px; border-top: 2px dashed #555; padding-top: 15px; }
-        .code-section input { width: 65%; padding: 8px; border: 2px solid #ccc; border-radius: 8px; outline: none; background: #fff; color: #000; }
+        .setting-item { margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 14px; }
+        .code-section { margin-top: 12px; border-top: 2px dashed #555; padding-top: 12px; }
+        .code-section input, .account-section input { width: 100%; padding: 8px; border: 2px solid #ccc; border-radius: 8px; outline: none; background: #fff; color: #000; font-weight: 600; margin-bottom: 6px; }
 
-        .shop-tabs { display: flex; justify-content: space-around; margin-bottom: 15px; background: #333; padding: 4px; border-radius: 10px; }
+        .shop-tabs { display: flex; justify-content: space-around; margin-bottom: 15px; background: #333; padding: 4px; border-radius: 10px; flex-wrap: wrap; gap: 2px; }
         .popup.light-theme .shop-tabs { background: #eee; }
-        .tab-btn { background: transparent; border: none; padding: 6px 12px; cursor: pointer; border-radius: 8px; font-weight: bold; color: #aaa; font-size: 12px; }
+        .tab-btn { background: transparent; border: none; padding: 6px 10px; cursor: pointer; border-radius: 8px; font-weight: bold; color: #aaa; font-size: 12px; }
         .popup.light-theme .tab-btn { color: #666; }
         .tab-btn.active { background: #fff; color: #222; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
         .shop-content { display: none; }
         .shop-content.active { display: block; }
         .shop-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 5px; border-bottom: 1px solid #444; font-weight: 600; font-size: 13px; }
 
-        #rightControls { position: absolute; top: 15px; right: 15px; z-index: 10; display: flex; gap: 10px; }
+        #rightControls { position: absolute; top: 15px; right: 15px; z-index: 10; display: flex; gap: 8px; }
 
         .auth-tabs { display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 2px solid #555; }
         .popup.light-theme .auth-tabs { border-bottom: 2px solid #ddd; }
@@ -99,21 +102,86 @@
         .auth-form.active { display: flex; }
         .auth-form input { padding: 10px; border: 2px solid #ddd; border-radius: 8px; font-weight: bold; outline: none; color: #000; background: #fff; }
 
-        .lb-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
-        .lb-table th { padding: 8px; color: #888; font-size: 12px; text-transform: uppercase; }
-        .lb-table td { padding: 12px; background: #2a2a35; font-weight: bold; color: #fff; }
+        .input-msg { font-size: 12px; font-weight: bold; margin-top: 2px; margin-bottom: 6px; display: none; text-align: left; }
+        .msg-error { color: #ff4757; }
+        .msg-success { color: #2ecc71; }
+
+        .lb-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
+        .lb-table th { padding: 6px; color: #888; font-size: 11px; text-transform: uppercase; }
+        .lb-table td { padding: 10px; background: #2a2a35; font-weight: bold; color: #fff; font-size: 13px; }
         .lb-table tr:first-child td { background: #fff8db; color: #b89000; border: 1px solid #ffe885; }
         .lb-table td:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; text-align: center; }
         .lb-table td:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; text-align: right; color: #2ecc71; }
 
-        .floating-menu { display: none; position: absolute; top: 120px; left: 20px; background: rgba(20, 20, 20, 0.95); color: white; border-radius: 12px; padding: 14px; width: 280px; z-index: 200; cursor: move; box-shadow: 0 10px 25px rgba(0,0,0,0.5); border: 2px solid #ff4757; }
-        .menu-header { font-weight: bold; border-bottom: 1px solid #444; padding-bottom: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-        .menu-toggle-btn { cursor: pointer; background: #444; padding: 3px 8px; font-size: 11px; border-radius: 4px; }
-        .menu-body { display: flex; flex-direction: column; gap: 10px; }
-        .menu-body label { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; }
+        .floating-menu { 
+            display: none; 
+            position: absolute; 
+            background: rgba(15, 15, 25, 0.9); 
+            color: #fff; 
+            border-radius: 14px; 
+            padding: 0; 
+            width: 310px; 
+            z-index: 200; 
+            cursor: move; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7), inset 0 1px 1px rgba(255,255,255,0.1); 
+            backdrop-filter: blur(12px);
+            overflow: hidden;
+        }
+        #cheatMenu { border: 2px solid #ff4757; box-shadow: 0 0 15px rgba(255, 71, 87, 0.4); top: 120px; left: 20px; }
+        #adminMenu { border: 2px solid #ffd700; box-shadow: 0 0 20px rgba(255, 215, 0, 0.4); top: 240px; left: 20px; }
 
-        .admin-console-box { border-top: 1px solid #444; padding-top: 10px; display: flex; flex-direction: column; gap: 5px; }
-        .admin-console-box input { width: 100%; background: #111; color: #2ecc71; border: 1px solid gold; border-radius: 6px; padding: 6px; font-family: 'Courier New', Courier, monospace; font-size: 12px; outline: none; }
+        .menu-header { 
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px 14px;
+            font-weight: 800; 
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        #cheatMenu .menu-header { color: #ff6b6b; }
+        #adminMenu .menu-header { color: #ffd700; }
+
+        .menu-toggle-btn { 
+            cursor: pointer; 
+            background: rgba(255,255,255,0.1); 
+            padding: 4px 8px; 
+            font-size: 11px; 
+            border-radius: 6px; 
+            color: #fff;
+            transition: background 0.2s;
+        }
+        .menu-toggle-btn:hover { background: rgba(255,255,255,0.2); }
+
+        .menu-body { display: flex; flex-direction: column; padding: 14px; gap: 12px; }
+        .menu-body label { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; color: #ccc; }
+        
+        .switch { position: relative; display: inline-block; width: 38px; height: 20px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #444; transition: .3s; border-radius: 20px; }
+        .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background-color: #2ecc71; }
+        #cheatMenu input:checked + .slider { background-color: #ff4757; }
+        #adminMenu input:checked + .slider { background-color: #ffd700; }
+        input:checked + .slider:before { transform: translateX(18px); }
+
+        .admin-tabs { display: flex; gap: 4px; background: rgba(0,0,0,0.3); padding: 3px; border-radius: 8px; margin-bottom: 4px; }
+        .admin-tab-btn { flex: 1; background: transparent; border: none; color: #888; font-weight: bold; font-size: 11px; padding: 6px 0; cursor: pointer; border-radius: 6px; transition: all 0.2s; }
+        .admin-tab-btn.active { background: rgba(255, 215, 0, 0.15); color: #ffd700; }
+
+        .admin-tab-content { display: none; flex-direction: column; gap: 10px; }
+        .admin-tab-content.active { display: flex; }
+
+        .quick-btn-group { display: flex; gap: 5px; margin-top: 4px; width: 100%; }
+        .quick-set-btn { flex: 1; background: #222; border: 1px solid #444; color: #ddd; font-size: 11px; font-weight: bold; padding: 5px; border-radius: 6px; cursor: pointer; }
+        .quick-set-btn:hover { background: #333; color: #fff; border-color: gold; }
+
+        .admin-console-box { display: flex; flex-direction: column; gap: 6px; }
+        .admin-console-box input { width: 100%; background: #05050a; color: #2ecc71; border: 1px solid rgba(255, 215, 0, 0.3); border-radius: 8px; padding: 8px; font-family: 'Courier New', Courier, monospace; font-size: 12px; outline: none; box-shadow: inset 0 2px 4px rgba(0,0,0,0.5); }
+        .admin-console-box input:focus { border-color: #ffd700; }
 
         #screenMessage { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-size: 32px; font-weight: 900; text-align: center; text-shadow: 0 4px 8px rgba(0,0,0,0.8); pointer-events: none; z-index: 5; letter-spacing: 1px; }
     </style>
@@ -123,17 +191,17 @@
     <canvas id="gameCanvas"></canvas>
 
     <div id="leftControls">
-        <div style="display: flex; gap: 8px;">
-            <button class="ui-btn" onclick="togglePopup('settingsPopup')">⚙️ Cài đặt</button>
-            <button class="ui-btn" id="pauseBtn" onclick="togglePause()">⏸ Tạm dừng</button>
+        <div style="display: flex; gap: 6px;">
+            <button class="ui-btn" onclick="togglePopup('settingsPopup')">⚙️</button>
+            <button class="ui-btn" id="pauseBtn" onclick="togglePause()">⏸</button>
+            <button class="ui-btn" onclick="togglePopup('shopPopup')">🛒</button>
         </div>
         <div class="flag-counter">🚩 <span id="flagCount">0</span></div>
-        <button class="ui-btn" onclick="togglePopup('shopPopup')">🛒 Cửa hàng Pro</button>
     </div>
 
     <div id="rightControls">
-        <button class="ui-btn" onclick="togglePopup('authPopup')" id="authBtn">👤 ID: Khách</button>
-        <button class="ui-btn" onclick="togglePopup('leaderboardPopup')">🏆 Bảng Xếp Hạng</button>
+        <button class="ui-btn" onclick="togglePopup('authPopup')" id="authBtn">👤 Khách</button>
+        <button class="ui-btn" onclick="togglePopup('leaderboardPopup')">🏆</button>
     </div>
 
     <div id="screenMessage">BẤM ĐỂ CHƠI</div>
@@ -147,7 +215,7 @@
 
     <div id="settingsPopup" class="popup light-theme">
         <span class="close-btn" onclick="togglePopup('settingsPopup')">X</span>
-        <div class="popup-title">Cài Đặt</div>
+        <div class="popup-title">Cài Đặt Hệ Thống</div>
         
         <div class="setting-item">
             <label>Giao diện Tối (Dark Mode)</label>
@@ -158,10 +226,23 @@
             <label>Âm thanh hệ thống</label>
             <input type="checkbox" id="soundToggle" checked>
         </div>
+
+        <div id="accountSettingsSection" class="code-section" style="display: none;">
+            <label style="display:block; margin-bottom: 6px; font-size:12px; font-weight: bold; color:#aaa;">QUẢN LÝ TÀI KHOẢN:</label>
+            <input type="password" id="oldPwInput" placeholder="Mật khẩu hiện tại">
+            <input type="password" id="newPwInput" placeholder="Mật khẩu mới">
+            <div id="changePwMsg" class="input-msg"></div>
+            <div style="display: flex; gap: 6px; margin-top: 4px;">
+                <button class="ui-btn" style="padding:6px 10px; font-size:12px; flex: 1;" onclick="handleChangePassword()">Đổi Mật Khẩu</button>
+                <button class="ui-btn" style="padding:6px 10px; font-size:12px; background: #ff4757; color: white; border: none;" onclick="handleLogout()">Đăng xuất 🚪</button>
+            </div>
+        </div>
+
         <div class="code-section">
             <label style="display:block; margin-bottom: 6px; font-size:12px; font-weight: bold; color:#aaa;">NHẬP MÃ CODE CHẾ ĐỘ:</label>
             <input type="text" id="codeInput">
-            <button class="ui-btn" style="padding:6px 10px; font-size:12px;" onclick="checkCode()">Áp dụng</button>
+            <div id="codeMsg" class="input-msg"></div>
+            <button class="ui-btn" style="padding:6px 10px; font-size:12px; margin-top: 5px;" onclick="checkCode()">Áp dụng</button>
         </div>
     </div>
 
@@ -170,37 +251,46 @@
         <div class="popup-title">Cửa Hàng Vật Phẩm</div>
         <div class="shop-tabs">
             <button class="tab-btn active" onclick="switchTab('skin')">Skins</button>
+            <button class="tab-btn" onclick="switchTab('worm')">Sâu</button>
             <button class="tab-btn" onclick="switchTab('hat')">Mũ</button>
             <button class="tab-btn" onclick="switchTab('aura')">Auras</button>
         </div>
         
         <div id="tab-skin" class="shop-content active">
-            <div class="shop-item"><span>🐦 Chim Sẻ Neon</span> <button class="ui-btn" style="padding:4px 8px;" onclick="equipItem('skin', 'normal')">Dùng</button></div>
-            <div class="shop-item"><span>🔥 Chim Phượng Hoàng</span> <button class="ui-btn" style="padding:4px 8px;" id="btn-skin-phoenix" onclick="buyItem('skin', 'phoenix', 20)">Mua (20 🚩)</button></div>
-            <div class="shop-item"><span>👑 Chim Hoàng Kim</span> <button class="ui-btn" style="padding:4px 8px;" id="btn-skin-gold" onclick="buyItem('skin', 'gold', 50)">Mua (50 🚩)</button></div>
-            <div class="shop-item"><span>🦇 Chim Dơi Huyền Bí</span> <button class="ui-btn" style="padding:4px 8px;" id="btn-skin-bat" onclick="buyItem('skin', 'bat', 80)">Mua (80 🚩)</button></div>
-            <div class="shop-item"><span>🤖 Chim Cyborg 4.0</span> <button class="ui-btn" style="padding:4px 8px;" id="btn-skin-cyber" onclick="buyItem('skin', 'cyber', 120)">Mua (120 🚩)</button></div>
-            <div id="adminSkin" class="shop-item" style="display:none; color: #ff4757;"><span>🐉 [Admin] Thần Long Tối Cao</span> <button class="ui-btn" style="padding:4px 8px;" onclick="equipItem('skin', 'dragon')">Trang bị</button></div>
+            <div class="shop-item"><span>🐦 Chim Sẻ Neon</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" onclick="equipItem('skin', 'normal')">Dùng</button></div>
+            <div class="shop-item"><span>🔥 Chim Phượng Hoàng</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" id="btn-skin-phoenix" onclick="buyItem('skin', 'phoenix', 20)">Mua (20 🚩)</button></div>
+            <div class="shop-item"><span>👑 Chim Hoàng Kim</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" id="btn-skin-gold" onclick="buyItem('skin', 'gold', 50)">Mua (50 🚩)</button></div>
+            <div class="shop-item"><span>🦇 Chim Dơi Huyền Bí</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" id="btn-skin-bat" onclick="buyItem('skin', 'bat', 80)">Mua (80 🚩)</button></div>
+            <div class="shop-item"><span>🤖 Chim Cyborg 4.0</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" id="btn-skin-cyber" onclick="buyItem('skin', 'cyber', 120)">Mua (120 🚩)</button></div>
+            <div id="adminSkin" class="shop-item" style="display:none; color: #ff4757;"><span>🐉 [Admin] Thần Long</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" onclick="equipItem('skin', 'dragon')">Trang bị</button></div>
+        </div>
+
+        <div id="tab-worm" class="shop-content">
+            <div class="shop-item"><span>🐛 Sâu Xanh Lá (Mặc định)</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" onclick="equipItem('skin', 'worm_green')">Dùng</button></div>
+            <div class="shop-item"><span>🪱 Giun Đất Mùn (Mặc định)</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" onclick="equipItem('skin', 'worm_earth')">Dùng</button></div>
+            <div class="shop-item"><span>⚡ Sâu Điện Sấm Sét</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" id="btn-skin-worm_electric" onclick="buyItem('skin', 'worm_electric', 35)">Mua (35 🚩)</button></div>
+            <div class="shop-item"><span>💎 Sâu Pha Lê Kim Cương</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" id="btn-skin-worm_crystal" onclick="buyItem('skin', 'worm_crystal', 70)">Mua (70 🚩)</button></div>
+            <div id="adminWorm" class="shop-item" style="display:none; color: #ff4757;"><span>👑 [Admin] Sâu Thần Long</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" onclick="equipItem('skin', 'worm_god')">Trang bị</button></div>
         </div>
         
         <div id="tab-hat" class="shop-content">
-            <div class="shop-item"><span>Không Mũ</span> <button class="ui-btn" style="padding:4px 8px;" onclick="equipItem('hat', 'none')">Dùng</button></div>
-            <div class="shop-item"><span>🧢 Mũ Lưỡi Trai Blue</span> <button class="ui-btn" style="padding:4px 8px;" id="btn-hat-cap" onclick="buyItem('hat', 'cap', 10)">Mua (10 🚩)</button></div>
-            <div class="shop-item"><span>🧙‍♂️ Mũ Phù Thủy</span> <button class="ui-btn" style="padding:4px 8px;" id="btn-hat-witch" onclick="buyItem('hat', 'witch', 30)">Mua (30 🚩)</button></div>
-            <div class="shop-item"><span>🎩 Mũ Ảo Thuật Gia</span> <button class="ui-btn" style="padding:4px 8px;" id="btn-hat-magic" onclick="buyItem('hat', 'magic', 45)">Mua (45 🚩)</button></div>
-            <div class="shop-item"><span>👨‍🚀 Nón Phi Hành Gia</span> <button class="ui-btn" style="padding:4px 8px;" id="btn-hat-astro" onclick="buyItem('hat', 'astro', 75)">Mua (75 🚩)</button></div>
-            <div class="shop-item"><span>😈 Sừng Ác Quỷ Dạ Quang</span> <button class="ui-btn" style="padding:4px 8px;" id="btn-hat-devil" onclick="buyItem('hat', 'devil', 100)">Mua (100 🚩)</button></div>
-            <div id="adminHat" class="shop-item" style="display:none; color: #ff4757;"><span>👑 [Admin] Vương Miện Thần Thánh</span> <button class="ui-btn" style="padding:4px 8px;" onclick="equipItem('hat', 'crown')">Trang bị</button></div>
+            <div class="shop-item"><span>Không Mũ</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" onclick="equipItem('hat', 'none')">Dùng</button></div>
+            <div class="shop-item"><span>🧢 Mũ Lưỡi Trai Blue</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" id="btn-hat-cap" onclick="buyItem('hat', 'cap', 10)">Mua (10 🚩)</button></div>
+            <div class="shop-item"><span>🧙‍♂️ Mũ Phù Thủy</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" id="btn-hat-witch" onclick="buyItem('hat', 'witch', 30)">Mua (30 🚩)</button></div>
+            <div class="shop-item"><span>🎩 Mũ Ảo Thuật Gia</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" id="btn-hat-magic" onclick="buyItem('hat', 'magic', 45)">Mua (45 🚩)</button></div>
+            <div class="shop-item"><span>👨‍🚀 Nón Phi Hành Gia</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" id="btn-hat-astro" onclick="buyItem('hat', 'astro', 75)">Mua (75 🚩)</button></div>
+            <div class="shop-item"><span>😈 Sừng Ác Quỷ Dạ Quang</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" id="btn-hat-devil" onclick="buyItem('hat', 'devil', 100)">Mua (100 🚩)</button></div>
+            <div id="adminHat" class="shop-item" style="display:none; color: #ff4757;"><span>👑 [Admin] Vương Miện</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" onclick="equipItem('hat', 'crown')">Trang bị</button></div>
         </div>
         
         <div id="tab-aura" class="shop-content">
-            <div class="shop-item"><span>Không Aura</span> <button class="ui-btn" style="padding:4px 8px;" onclick="equipItem('aura', 'none')">Dùng</button></div>
-            <div class="shop-item"><span>🔴 Hào Quang Lửa Đỏ</span> <button class="ui-btn" style="padding:4px 8px;" id="btn-aura-fire" onclick="buyItem('aura', 'fire', 25)">Mua (25 🚩)</button></div>
-            <div class="shop-item"><span>🔵 Hào Quang Băng Giá</span> <button class="ui-btn" style="padding:4px 8px;" id="btn-aura-ice" onclick="buyItem('aura', 'ice', 40)">Mua (40 🚩)</button></div>
-            <div class="shop-item"><span>🟣 Hào Quang Bóng Đêm</span> <button class="ui-btn" style="padding:4px 8px;" id="btn-aura-dark" onclick="buyItem('aura', 'dark', 60)">Mua (60 🚩)</button></div>
-            <div class="shop-item"><span>🟢 Khói Cực Quang (Aurora)</span> <button class="ui-btn" style="padding:4px 8px;" id="btn-aura-aurora" onclick="buyItem('aura', 'aurora', 90)">Mua (90 🚩)</button></div>
-            <div class="shop-item"><span>🌌 Vòng Tinh Vân Vũ Trụ</span> <button class="ui-btn" style="padding:4px 8px;" id="btn-aura-nebula" onclick="buyItem('aura', 'nebula', 150)">Mua (150 🚩)</button></div>
-            <div id="adminAura" class="shop-item" style="display:none; color: #ff4757;"><span>✨ [Admin] Hào Quang Tối Thượng</span> <button class="ui-btn" style="padding:4px 8px;" onclick="equipItem('aura', 'god')">Trang bị</button></div>
+            <div class="shop-item"><span>Không Aura</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" onclick="equipItem('aura', 'none')">Dùng</button></div>
+            <div class="shop-item"><span>🔴 Hào Quang Lửa Đỏ</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" id="btn-aura-fire" onclick="buyItem('aura', 'fire', 25)">Mua (25 🚩)</button></div>
+            <div class="shop-item"><span>🔵 Hào Quang Băng Giá</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" id="btn-aura-ice" onclick="buyItem('aura', 'ice', 40)">Mua (40 🚩)</button></div>
+            <div class="shop-item"><span>🟣 Hào Quang Bóng Đêm</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" id="btn-aura-dark" onclick="buyItem('aura', 'dark', 60)">Mua (60 🚩)</button></div>
+            <div class="shop-item"><span>🟢 Khói Cực Quang</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" id="btn-aura-aurora" onclick="buyItem('aura', 'aurora', 90)">Mua (90 🚩)</button></div>
+            <div class="shop-item"><span>🌌 Vòng Tinh Vân Vũ Trụ</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" id="btn-aura-nebula" onclick="buyItem('aura', 'nebula', 150)">Mua (150 🚩)</button></div>
+            <div id="adminAura" class="shop-item" style="display:none; color: #ff4757;"><span>✨ [Admin] Hào Quang Thần</span> <button class="ui-btn" style="padding:4px 8px; font-size:12px;" onclick="equipItem('aura', 'god')">Trang bị</button></div>
         </div>
     </div>
 
@@ -214,50 +304,87 @@
         <div id="formLogin" class="auth-form active">
             <input type="text" id="loginId" placeholder="Tên người dùng (ID)">
             <input type="password" id="loginPw" placeholder="Mật khẩu">
-            <button class="ui-btn" style="padding:10px; margin-top:5px;" onclick="handleLogin()">VÀO TRÒ CHƠI</button>
+            <div id="loginMsg" class="input-msg"></div>
+            <button class="ui-btn" style="padding:10px; margin-top:5px; font-size:14px;" onclick="handleLogin()">VÀO TRÒ CHƠI</button>
         </div>
 
         <div id="formRegister" class="auth-form">
             <input type="text" id="regId" placeholder="Tạo tên người dùng mới (ID)">
             <input type="password" id="regPw" placeholder="Mật khẩu bảo mật">
             <input type="password" id="regConfirmPw" placeholder="Xác nhận lại mật khẩu">
-            <button class="ui-btn" style="padding:10px; margin-top:5px;" onclick="handleRegister()">TẠO TÀI KHOẢN THẬT</button>
+            <div id="registerMsg" class="input-msg"></div>
+            <button class="ui-btn" style="padding:10px; margin-top:5px; font-size:14px;" onclick="handleRegister()">TẠO TÀI KHOẢN THẬT</button>
         </div>
     </div>
 
-    <div id="leaderboardPopup" class="popup light-theme" style="width: 380px;">
+    <div id="leaderboardPopup" class="popup light-theme">
         <span class="close-btn" onclick="togglePopup('leaderboardPopup')">X</span>
         <div class="popup-title">🏆 Bảng Xếp Hạng Thực Tế</div>
         <table class="lb-table">
-            <thead><tr><th style="width: 20%">Hạng</th><th style="text-align: left;">ID Người Chơi</th><th style="text-align: right;">Kỷ lục thật</th></tr></thead>
+            <thead><tr><th style="width: 20%">Hạng</th><th style="text-align: left;">ID Người Chơi</th><th style="text-align: right;">Kỷ lục</th></tr></thead>
             <tbody id="leaderboardData"></tbody>
         </table>
     </div>
 
     <div id="cheatMenu" class="floating-menu">
         <div class="menu-header" onmousedown="dragStart(event, 'cheatMenu')">
-            <span>Menu Cheat 🛠️</span>
+            <span>Menu Cheat ⚡</span>
             <span class="menu-toggle-btn" onclick="toggleMenuBody('cheatMenu')">Thu gọn</span>
         </div>
         <div class="menu-body" id="cheatMenuBody">
-            <label>Bất tử: <input type="checkbox" id="godModeToggle" onchange="toggleGodMode()"></label>
-            <label>Tốc độ (1-50): <input type="number" id="speedInput" min="1" max="50" value="3.5" style="width:60px; background:#333; color:#fff; border:1px solid #555; padding:2px;" onchange="changeSpeed('speedInput', 50)"></label>
+            <label>Chế độ Bất tử
+                <span class="switch">
+                    <input type="checkbox" id="godModeToggle" onchange="toggleGodMode()">
+                    <span class="slider"></span>
+                </span>
+            </label>
+            <div style="display:flex; flex-direction:column; gap:4px;">
+                <label>Tốc độ trò chơi: <span id="speedVal" style="color:#ff4757; font-weight:bold;">3.5</span></label>
+                <input type="range" id="speedInput" min="1" max="30" step="0.5" value="3.5" style="width:100%; accent-color:#ff4757;" oninput="updateRangeSpeed('speedInput', 'speedVal')">
+            </div>
         </div>
     </div>
 
-    <div id="adminMenu" class="floating-menu" style="border-color: gold; top: 220px;">
+    <div id="adminMenu" class="floating-menu">
         <div class="menu-header" onmousedown="dragStart(event, 'adminMenu')">
-            <span style="color:gold;">Menu Admin Tối Cao 👑</span>
+            <span>Quản Trị Tối Cao 👑</span>
             <span class="menu-toggle-btn" onclick="toggleMenuBody('adminMenu')">Thu gọn</span>
         </div>
         <div class="menu-body" id="adminMenuBody">
-            <label>Bất tử: <span style="color: #2ecc71;">ĐÃ AUTO BẬT</span></label>
-            <label>Auto +1K Điểm/Giây: <input type="checkbox" id="autoScoreToggle" checked></label>
-            <label>Tốc độ (Max 100K): <input type="number" id="adminSpeedInput" min="1" max="100000" value="3.5" style="width:85px; background:#333; color:#fff; border:1px solid gold; padding:2px;" onchange="changeSpeed('adminSpeedInput', 100000)"></label>
-            
-            <div class="admin-console-box">
-                <span style="color:gold; font-size:11px; font-weight:bold;">CONSOLE COMMAND LỆNH (/):</span>
-                <input type="text" id="adminConsole" placeholder="Cú pháp lệnh admin...">
+            <div class="admin-tabs">
+                <button class="admin-tab-btn active" id="btn-adm-tab-feat" onclick="switchAdminTab('feat')">Tính Năng</button>
+                <button class="admin-tab-btn" id="btn-adm-tab-stat" onclick="switchAdminTab('stat')">Thông Số</button>
+                <button class="admin-tab-btn" id="btn-adm-tab-cmd" onclick="switchAdminTab('cmd')">Console</button>
+            </div>
+
+            <div id="adm-tab-feat" class="admin-tab-content active">
+                <label>Bất tử (God Mode) <span style="color: #2ecc71; font-weight:800;">[AUTO ON]</span></label>
+                <label>Auto +1,000 Điểm/Giây
+                    <span class="switch">
+                        <input type="checkbox" id="autoScoreToggle" checked>
+                        <span class="slider"></span>
+                    </span>
+                </label>
+            </div>
+
+            <div id="adm-tab-stat" class="admin-tab-content">
+                <div style="display:flex; flex-direction:column; gap:4px;">
+                    <label>Tốc độ Admin: <span id="adminSpeedVal" style="color:gold; font-weight:bold;">3.5</span></label>
+                    <input type="range" id="adminSpeedInput" min="1" max="100" step="1" value="3.5" style="width:100%; accent-color:gold;" oninput="updateRangeSpeed('adminSpeedInput', 'adminSpeedVal')">
+                </div>
+                <div class="quick-btn-group">
+                    <button class="quick-set-btn" onclick="setAdminSpeedQuick(10)">Tốc độ 10</button>
+                    <button class="quick-set-btn" onclick="setAdminSpeedQuick(30)">Tốc độ 30</button>
+                    <button class="quick-set-btn" onclick="setAdminSpeedQuick(60)">Tốc độ 60</button>
+                </div>
+            </div>
+
+            <div id="adm-tab-cmd" class="admin-tab-content">
+                <div class="admin-console-box">
+                    <span style="color:gold; font-size:11px; font-weight:bold; letter-spacing:0.5px;">CÚ PHÁP PHÍM LỆNH (/):</span>
+                    <input type="text" id="adminConsole" placeholder="Nhập /ban, /unban, /flag, /full...">
+                    <div id="adminConsoleMsg" class="input-msg"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -266,7 +393,6 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getDatabase, ref, set, get, child, onValue, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-        // Cấu hình Firebase
         const firebaseConfig = {
             apiKey: "AIzaSyCexj41gCHp4ZaWiYexgTNM5O29lykrlkM",
             authDomain: "flappyfungame.firebaseapp.com",
@@ -278,66 +404,96 @@
             measurementId: "G-0CT4RB1JRG"
         };
 
-        // Khởi tạo Firebase
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
 
-        // 1. LẮNG NGHE ĐỒNG BỘ TÀI KHOẢN VÀ BẢNG XẾP HẠNG THỜI GIAN THỰC
+        window.showInputMessage = function(elementId, text, isSuccess = false) {
+            const msgEl = document.getElementById(elementId);
+            if (!msgEl) return;
+            msgEl.innerText = text;
+            msgEl.className = isSuccess ? "input-msg msg-success" : "input-msg msg-error";
+            msgEl.style.display = "block";
+        };
+
         const accountsRef = ref(db, 'accounts');
         onValue(accountsRef, (snapshot) => {
             accountsDB = snapshot.val() || {};
-            // Tự động render lại bảng xếp hạng bất cứ khi nào dữ liệu trên Firebase thay đổi
             renderLeaderboard();
             updateUI();
+            
+            if (currentUser === "Khách") {
+                let savedUserId = localStorage.getItem('flappy_logged_user');
+                if (savedUserId && accountsDB[savedUserId]) {
+                    currentUser = savedUserId;
+                    flags = accountsDB[currentUser].flags || 0;
+                    if(accountsDB[currentUser].equipped) {
+                        currentEquip = accountsDB[currentUser].equipped;
+                    }
+                    deactivateAdminEffects();
+                    updateUI();
+                    checkBanStatus();
+                    draw();
+                } else if (savedUserId === "adminflappygame") {
+                    currentUser = savedUserId;
+                    flags = 999999;
+                    activateAdminEffects();
+                    currentEquip = { skin: 'dragon', hat: 'crown', aura: 'god' };
+                    updateUI();
+                    draw();
+                }
+            }
         });
 
-        // 2. LẮNG NGHE DANH SÁCH BAN THỜI GIAN THỰC TỪ CLOUD
         const bannedRef = ref(db, 'banned_users');
         onValue(bannedRef, (snapshot) => {
             bannedUsersMap = snapshot.val() || {};
             checkBanStatus();
         });
 
-        // 3. ĐĂNG KÝ TÀI KHOẢN TRỰC TIẾP LÊN MÁY CHỦ CLOUD
         window.handleRegister = function() {
             let id = document.getElementById('regId').value.trim();
             let pw = document.getElementById('regPw').value;
             let cpw = document.getElementById('regConfirmPw').value;
 
             if (id.toLowerCase() === "khách" || id === "adminflappygame" || !id || !pw || !cpw || pw !== cpw) {
-                alert("Thông tin đăng ký không hợp lệ hoặc mật khẩu không khớp!");
+                showInputMessage('registerMsg', "Thông tin đăng ký không hợp lệ hoặc mật khẩu không khớp!");
                 return;
             }
 
             const dbRef = ref(db);
             get(child(dbRef, `accounts/${id}`)).then((snapshot) => {
                 if (snapshot.exists()) {
-                    alert("Tên tài khoản (ID) này đã tồn tại!");
+                    showInputMessage('registerMsg', "Tên tài khoản (ID) này đã tồn tại!");
                 } else {
                     set(ref(db, 'accounts/' + id), { 
                         password: pw, 
                         flags: 0, 
                         score: 0, 
-                        owned: ['skin_normal', 'hat_none', 'aura_none'],
+                        owned: ['skin_normal', 'skin_worm_green', 'skin_worm_earth', 'hat_none', 'aura_none'],
                         equipped: { skin: 'normal', hat: 'none', aura: 'none' }
                     }).then(() => {
-                        alert("Đăng ký tài khoản thành công!");
-                        switchAuthTab('login');
+                        showInputMessage('registerMsg', "Đăng ký thành công! Hãy chuyển qua tab đăng nhập.", true);
+                        document.getElementById('regId').value = '';
+                        document.getElementById('regPw').value = '';
+                        document.getElementById('regConfirmPw').value = '';
                     });
                 }
-            }).catch((err) => { alert("Lỗi kết nối Firebase: " + err.message); });
+            }).catch((err) => { showInputMessage('registerMsg', "Lỗi kết nối Firebase: " + err.message); });
         }
 
-        // 4. ĐĂNG NHẬP XÁC THỰC TỪ FIREBASE
         window.handleLogin = function() {
             let id = document.getElementById('loginId').value.trim();
             let pw = document.getElementById('loginPw').value;
 
-            if(!id || !pw) return;
+            if(!id || !pw) {
+                showInputMessage('loginMsg', "Vui lòng nhập đầy đủ ID và mật khẩu!");
+                return;
+            }
 
             if (id === "adminflappygame") {
                 currentUser = id;
                 flags = 999999;
+                localStorage.setItem('flappy_logged_user', id); 
                 activateAdminEffects();
                 currentEquip = { skin: 'dragon', hat: 'crown', aura: 'god' };
                 togglePopup('authPopup');
@@ -347,7 +503,7 @@
             }
 
             if(bannedUsersMap[id] !== undefined) {
-                alert("Tài khoản này hiện đang bị khóa!");
+                showInputMessage('loginMsg', "Tài khoản này hiện đang bị khóa trên máy chủ!");
                 return;
             }
 
@@ -358,6 +514,7 @@
                     if (userData.password === pw) {
                         currentUser = id;
                         flags = userData.flags || 0;
+                        localStorage.setItem('flappy_logged_user', id); 
                         deactivateAdminEffects();
                         
                         if(userData.equipped) {
@@ -371,15 +528,48 @@
                         checkBanStatus();
                         draw();
                     } else {
-                        alert("Mật khẩu không chính xác!");
+                        showInputMessage('loginMsg', "Mật khẩu không chính xác!");
                     }
                 } else {
-                    alert("Tài khoản không tồn tại trên hệ thống cloud!");
+                    showInputMessage('loginMsg', "Tài khoản không tồn tại trên hệ thống cloud!");
                 }
-            }).catch((err) => { alert("Lỗi kết nối Firebase: " + err.message); });
+            }).catch((err) => { showInputMessage('loginMsg', "Lỗi kết nối Firebase: " + err.message); });
         }
 
-        // 5. ĐỒNG BỘ TIẾN TRÌNH CHƠI, ĐIỂM SỐ, VẬT PHẨM LÊN ĐÁM MÂY
+        window.handleChangePassword = function() {
+            let oldPw = document.getElementById('oldPwInput').value;
+            let newPw = document.getElementById('newPwInput').value.trim();
+
+            if (!oldPw || !newPw) {
+                showInputMessage('changePwMsg', "Vui lòng nhập đầy đủ thông tin mật khẩu!");
+                return;
+            }
+
+            if (currentUser === "Khách" || currentUser === "adminflappygame") return;
+
+            if (accountsDB[currentUser] && accountsDB[currentUser].password === oldPw) {
+                set(ref(db, 'accounts/' + currentUser + '/password'), newPw).then(() => {
+                    showInputMessage('changePwMsg', "Đổi mật khẩu thành công!", true);
+                    document.getElementById('oldPwInput').value = '';
+                    document.getElementById('newPwInput').value = '';
+                }).catch(err => showInputMessage('changePwMsg', "Lỗi kết nối: " + err.message));
+            } else {
+                showInputMessage('changePwMsg', "Mật khẩu hiện tại không khớp!");
+            }
+        };
+
+        window.handleLogout = function() {
+            localStorage.removeItem('flappy_logged_user'); 
+            currentUser = "Khách";
+            flags = 0;
+            currentEquip = { skin: 'normal', hat: 'none', aura: 'none' };
+            deactivateAdminEffects();
+            togglePopup('settingsPopup');
+            updateUI();
+            resetGame();
+            draw();
+        };
+
         window.updateUserData = function() {
             if(currentUser !== "Khách" && currentUser !== "adminflappygame" && accountsDB[currentUser]) {
                 accountsDB[currentUser].flags = flags;
@@ -391,57 +581,109 @@
             }
         }
 
-        // 6. NÂNG CẤP LỆNH CONSOLE CHO ADMIN HOẠT ĐỘNG THỜI GIAN THỰC LÊN CLOUD
         document.getElementById('adminConsole').addEventListener('keydown', function(e) {
             if(e.key === 'Enter') {
                 let cmd = this.value.trim();
-                if(!cmd.startsWith('/')) return;
+                if(!cmd.startsWith('/')) {
+                    showInputMessage('adminConsoleMsg', "Cú pháp không hợp lệ (Phải bắt đầu bằng /)");
+                    return;
+                }
                 
-                let parts = cmd.split(' ');
+                let parts = cmd.split(' ').filter(p => p !== '');
                 let action = parts[0];
 
                 if(action === '/ban') {
                     let targetId = parts[1];
-                    if(!targetId || targetId.toLowerCase() === "khách" || targetId === "adminflappygame") { this.value = ''; return; }
-                    
-                    let reasonMsg = parts.slice(2).join(' ').trim() || "Tài khoản của bạn đã vi phạm chính sách cộng đồng hệ thống.";
+                    if(!targetId || targetId.toLowerCase() === "khách" || targetId === "adminflappygame") { 
+                        showInputMessage('adminConsoleMsg', "Mục tiêu ban không hợp lệ!"); 
+                        this.value = ''; return; 
+                    }
+                    let reasonMsg = parts.slice(2).join(' ').trim() || "Tài khoản bị khóa bởi nhà quản trị.";
 
                     set(ref(db, 'banned_users/' + targetId), reasonMsg).then(() => {
                         remove(ref(db, 'accounts/' + targetId));
-                    });
+                        showInputMessage('adminConsoleMsg', `Đã khóa tài khoản [${targetId}] thành công.`, true);
+                    }).catch(err => showInputMessage('adminConsoleMsg', "Lỗi: " + err.message));
                 } 
                 else if(action === '/unban') {
                     let targetId = parts[1];
-                    if(!targetId || targetId.toLowerCase() === "khách") { this.value = ''; return; }
+                    if(!targetId || targetId.toLowerCase() === "khách") { 
+                        showInputMessage('adminConsoleMsg', "ID mở khóa không hợp lệ!"); 
+                        this.value = ''; return; 
+                    }
 
                     remove(ref(db, 'banned_users/' + targetId)).then(() => {
                         set(ref(db, 'accounts/' + targetId), { 
                             password: "123", 
                             flags: 0, 
                             score: 0, 
-                            owned: ['skin_normal', 'hat_none', 'aura_none'], 
+                            owned: ['skin_normal', 'skin_worm_green', 'skin_worm_earth', 'hat_none', 'aura_none'], 
                             equipped: { skin: 'normal', hat: 'none', aura: 'none' } 
                         });
-                    });
+                        showInputMessage('adminConsoleMsg', `Đã mở khóa [${targetId}] (MK reset về 123)`, true);
+                    }).catch(err => showInputMessage('adminConsoleMsg', "Lỗi: " + err.message));
                 }
                 else if(action === '/flag') {
                     let amount = parseInt(parts[1]);
                     let targetId = parts[2];
-                    if(isNaN(amount) || !targetId || targetId.toLowerCase() === "khách" || targetId === "adminflappygame") { this.value = ''; return; }
+                    if(isNaN(amount) || !targetId || targetId.toLowerCase() === "khách" || targetId === "adminflappygame") { 
+                        showInputMessage('adminConsoleMsg', "Sai cú pháp! /flag [số] [ID]"); 
+                        this.value = ''; return; 
+                    }
                     
                     if(accountsDB[targetId]) {
                         let currentFlags = (accountsDB[targetId].flags || 0) + amount;
-                        set(ref(db, 'accounts/' + targetId + '/flags'), currentFlags);
+                        set(ref(db, 'accounts/' + targetId + '/flags'), currentFlags).then(() => {
+                            showInputMessage('adminConsoleMsg', `Đã thay đổi cờ của [${targetId}]: ${amount}`, true);
+                        });
+                    } else {
+                        showInputMessage('adminConsoleMsg', `Không tìm thấy người chơi [${targetId}]`);
                     }
                 } 
                 else if(action === '/full') {
                     let targetId = parts[1];
-                    if(!targetId || targetId.toLowerCase() === "khách" || targetId === "adminflappygame") { this.value = ''; return; }
+                    let subType = parts[2] ? parts[2].toLowerCase() : 'all';
+
+                    if(!targetId || targetId.toLowerCase() === "khách" || targetId === "adminflappygame") { 
+                        showInputMessage('adminConsoleMsg', "ID người nhận full không hợp lệ!"); 
+                        this.value = ''; return; 
+                    }
                     
                     if(accountsDB[targetId]) {
-                        const fullItems = ['skin_normal', 'skin_phoenix', 'skin_gold', 'skin_bat', 'skin_cyber', 'hat_none', 'hat_cap', 'hat_witch', 'hat_magic', 'hat_astro', 'hat_devil', 'aura_none', 'aura_fire', 'aura_ice', 'aura_dark', 'aura_aurora', 'aura_nebula'];
-                        set(ref(db, 'accounts/' + targetId + '/owned'), fullItems);
+                        let baseOwned = accountsDB[targetId].owned || ['skin_normal', 'skin_worm_green', 'skin_worm_earth', 'hat_none', 'aura_none'];
+                        
+                        const allSkins = ['skin_normal', 'skin_phoenix', 'skin_gold', 'skin_bat', 'skin_cyber', 'skin_worm_green', 'skin_worm_earth', 'skin_worm_electric', 'skin_worm_crystal'];
+                        const allHats = ['hat_none', 'hat_cap', 'hat_witch', 'hat_magic', 'hat_astro', 'hat_devil'];
+                        const allAuras = ['aura_none', 'aura_fire', 'aura_ice', 'aura_dark', 'aura_aurora', 'aura_nebula'];
+
+                        let finalOwned = [...baseOwned];
+                        let msgSuccessStr = "";
+
+                        if (subType === 'skin') {
+                            finalOwned = [...new Set([...finalOwned, ...allSkins])];
+                            msgSuccessStr = `Đã cấp FULL SKIN cho [${targetId}]`;
+                        } else if (subType === 'hat') {
+                            finalOwned = [...new Set([...finalOwned, ...allHats])];
+                            msgSuccessStr = `Đã cấp FULL MŨ cho [${targetId}]`;
+                        } else if (subType === 'aura') {
+                            finalOwned = [...new Set([...finalOwned, ...allAuras])];
+                            msgSuccessStr = `Đã cấp FULL AURA cho [${targetId}]`;
+                        } else if (subType === 'all' || subType === '') {
+                            finalOwned = [...new Set([...finalOwned, ...allSkins, ...allHats, ...allAuras])];
+                            msgSuccessStr = `Đã cấp FULL TOÀN SHOP cho [${targetId}]`;
+                        } else {
+                            showInputMessage('adminConsoleMsg', "Sai loại! Chỉ hỗ trợ: skin, hat, aura, all");
+                            this.value = ''; return;
+                        }
+
+                        set(ref(db, 'accounts/' + targetId + '/owned'), finalOwned).then(() => {
+                            showInputMessage('adminConsoleMsg', msgSuccessStr, true);
+                        });
+                    } else {
+                        showInputMessage('adminConsoleMsg', `Không tìm thấy tài khoản [${targetId}]`);
                     }
+                } else {
+                    showInputMessage('adminConsoleMsg', `Lệnh [${action}] không tồn tại trên hệ thống!`);
                 }
                 this.value = '';
                 updateUI();
@@ -511,11 +753,8 @@
         function toggleTheme() {
             isLightTheme = !document.getElementById('themeToggle').checked;
             document.querySelectorAll('.popup').forEach(p => {
-                if (isLightTheme) {
-                    p.classList.add('light-theme');
-                } else {
-                    p.classList.remove('light-theme');
-                }
+                if (isLightTheme) p.classList.add('light-theme');
+                else p.classList.remove('light-theme');
             });
             draw();
         }
@@ -534,6 +773,7 @@
 
         function closeBanNotice() {
             document.getElementById('banNoticeBox').style.display = 'none';
+            localStorage.removeItem('flappy_logged_user');
             currentUser = "Khách";
             flags = 0;
             currentEquip = { skin: 'normal', hat: 'none', aura: 'none' };
@@ -545,9 +785,15 @@
         }
 
         function resizeCanvas() {
-            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            canvas.width = window.innerWidth; 
+            canvas.height = window.innerHeight;
             bird.x = canvas.width * 0.25;
-            if(gameState === 'START' || gameState === 'BANNED') draw();
+            
+            // Ép xóa hoàn toàn bộ nhớ đệm pixel của canvas khi resize để tránh bóng ma đồ họa
+            canvas.width = canvas.width; 
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            if(gameState === 'START' || gameState === 'BANNED' || gameState === 'GAMEOVER') draw();
         }
         window.addEventListener('resize', resizeCanvas);
 
@@ -570,11 +816,8 @@
 
         setInterval(() => {
             if (gameState === 'PLAYING' && cheats.isAdmin && document.getElementById('autoScoreToggle').checked) {
-                score += 1000;
-                flags += 1000;
-                updateUserData();
-                updateUI();
-                playSound('score');
+                score += 1000; flags += 1000;
+                updateUserData(); updateUI(); playSound('score');
             }
         }, 1000);
 
@@ -594,26 +837,19 @@
                 else { bird.y = bird.y < 0 ? 0 : canvas.height - 40 - bird.height; }
             }
 
-            if (currentEquip.skin === 'dragon') {
+            if (currentEquip.skin === 'dragon' || currentEquip.skin === 'worm_god') {
                 fireTimer++;
                 if (fireTimer >= 300) {
-                    isBreathingFire = true;
-                    fireDuration = 35;
-                    fireTimer = 0;
-                    playSound('fire');
+                    isBreathingFire = true; fireDuration = 35; fireTimer = 0; playSound('fire');
                 }
                 if (isBreathingFire) {
                     fireDuration--;
                     for(let k=0; k<4; k++) {
-                        let fColor = `hsl(${Math.random() * 25 + 10}, 100%, ${Math.random() * 30 + 50}%)`;
+                        let fColor = currentEquip.skin === 'worm_god' ? `hsl(${Math.random() * 30 + 45}, 100%, 60%)` : `hsl(${Math.random() * 25 + 10}, 100%, ${Math.random() * 30 + 50}%)`;
                         particles.push({
-                            x: bird.x + bird.width + 5,
-                            y: bird.y + bird.height/2 - 2,
-                            size: Math.random() * 12 + 6,
-                            alpha: 1,
-                            color: fColor,
-                            vy: (Math.random() - 0.5) * 4,
-                            vx: Math.random() * 8 + 4
+                            x: bird.x + bird.width + 5, y: bird.y + bird.height/2 - 2,
+                            size: Math.random() * 12 + 6, alpha: 1, color: fColor,
+                            vy: (Math.random() - 0.5) * 4, vx: Math.random() * 8 + 4
                         });
                     }
                     if (fireDuration <= 0) isBreathingFire = false;
@@ -640,11 +876,8 @@
             }
 
             for (let i = particles.length - 1; i >= 0; i--) {
-                if (particles[i].vx) {
-                    particles[i].x += particles[i].vx;
-                } else {
-                    particles[i].x -= cheats.speed * 0.5;
-                }
+                if (particles[i].vx) particles[i].x += particles[i].vx;
+                else particles[i].x -= cheats.speed * 0.5;
                 particles[i].y += particles[i].vy;
                 particles[i].alpha -= 0.025;
                 if (particles[i].alpha <= 0) particles.splice(i, 1);
@@ -652,7 +885,6 @@
 
             for (let i = pipes.length - 1; i >= 0; i--) {
                 pipes[i].x -= cheats.speed;
-
                 if (!cheats.godMode) {
                     if (bird.x + bird.width > pipes[i].x && bird.x < pipes[i].x + pipeWidth) {
                         if (bird.y < pipes[i].top || bird.y + bird.height > pipes[i].top + pipeGap) {
@@ -660,19 +892,17 @@
                         }
                     }
                 }
-
                 if (!pipes[i].passed && pipes[i].x + pipeWidth < bird.x) {
                     pipes[i].passed = true;
                     if (!cheats.isAdmin) { score++; flags++; }
-                    updateUserData();
-                    updateUI(); playSound('score');
+                    updateUserData(); updateUI(); playSound('score');
                 }
-
                 if (pipes[i].x + pipeWidth < -100) pipes.splice(i, 1);
             }
         }
 
         function draw() {
+            // SỬA LỖI CHÈN MÀN HÌNH: Ép hệ thống xóa sạch toàn bộ canvas cũ trước khi vẽ khung hình mới
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             
             let skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
@@ -681,7 +911,8 @@
             } else {
                 skyGrad.addColorStop(0, '#0b132b'); skyGrad.addColorStop(0.5, '#1c2541'); skyGrad.addColorStop(1, '#3a506b');
             }
-            ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = skyGrad; 
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
 
             particles.forEach(p => {
                 ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
@@ -700,42 +931,60 @@
 
             let wave = Math.sin(frameCount * 0.2);
 
-            if (currentEquip.skin === 'dragon') {
+            if (currentEquip.skin.startsWith('worm_')) {
+                let segments = 5;
+                let segRadius = bird.height / 2;
+                let cPrimary = '#2ecc71', cSecondary = '#27ae60', isGlowing = false;
+
+                if (currentEquip.skin === 'worm_earth') { cPrimary = '#d35400'; cSecondary = '#ba4a00'; }
+                else if (currentEquip.skin === 'worm_electric') { cPrimary = '#f1c40f'; cSecondary = '#f39c12'; isGlowing = true; ctx.shadowColor = '#f1c40f'; }
+                else if (currentEquip.skin === 'worm_crystal') { cPrimary = '#a29bfe'; cSecondary = '#74b9ff'; isGlowing = true; ctx.shadowColor = '#74b9ff'; }
+                else if (currentEquip.skin === 'worm_god') { cPrimary = '#e74c3c'; cSecondary = '#ffd700'; isGlowing = true; ctx.shadowColor = '#ffd700'; }
+
+                if (isGlowing) ctx.shadowBlur = 15;
+
+                for (let i = segments - 1; i >= 0; i--) {
+                    let offsetX = -i * 10;
+                    let offsetY = Math.sin((frameCount * 0.25) - i) * 5;
+                    let radiusReduction = i * 1.5;
+
+                    ctx.fillStyle = (i % 2 === 0) ? cPrimary : cSecondary;
+                    ctx.beginPath();
+                    ctx.arc(offsetX, offsetY, Math.max(4, segRadius - radiusReduction), 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#111'; ctx.lineWidth = 1.5; ctx.stroke();
+
+                    if (currentEquip.skin === 'worm_god' && i === 0) {
+                        ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 3;
+                        ctx.beginPath(); ctx.moveTo(5, -5); ctx.quadraticCurveTo(15, -15, 22, -10); ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(5, 5); ctx.quadraticCurveTo(15, 15, 22, 10); ctx.stroke();
+                    }
+                }
+
+                ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(4, -4, 4, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(5, -4, 2, 0, Math.PI*2); ctx.fill();
+            } 
+            else if (currentEquip.skin === 'dragon') {
                 ctx.shadowBlur = 20; ctx.shadowColor = '#ff3838';
                 let bodyGrad = ctx.createLinearGradient(-30, 0, 0, 0);
                 bodyGrad.addColorStop(0, '#800000'); bodyGrad.addColorStop(1, '#e74c3c');
                 ctx.fillStyle = bodyGrad;
                 
-                ctx.beginPath();
-                ctx.arc(-26, wave * 6, 9, 0, Math.PI*2);
-                ctx.fill();
+                ctx.beginPath(); ctx.arc(-26, wave * 6, 9, 0, Math.PI*2); ctx.fill();
                 ctx.fillStyle = '#f1c40f';
-                ctx.beginPath();
-                ctx.moveTo(-32, wave * 6); ctx.lineTo(-44, wave * 6 - 8); ctx.lineTo(-40, wave * 6); ctx.lineTo(-44, wave * 6 + 8);
+                ctx.beginPath(); ctx.moveTo(-32, wave * 6); ctx.lineTo(-44, wave * 6 - 8); ctx.lineTo(-40, wave * 6); ctx.lineTo(-44, wave * 6 + 8);
                 ctx.closePath(); ctx.fill();
 
-                ctx.fillStyle = '#c0392b';
-                ctx.beginPath();
-                ctx.arc(-12, -wave * 4, 13, 0, Math.PI*2);
-                ctx.fill();
-
-                ctx.fillStyle = '#f1c40f';
-                ctx.beginPath(); ctx.moveTo(-14, -wave*4 - 12); ctx.lineTo(-11, -wave*4 - 20); ctx.lineTo(-8, -wave*4 - 12); ctx.fill();
+                ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.arc(-12, -wave * 4, 13, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#f1c40f'; ctx.beginPath(); ctx.moveTo(-14, -wave*4 - 12); ctx.lineTo(-11, -wave*4 - 20); ctx.lineTo(-8, -wave*4 - 12); ctx.fill();
 
                 let headGrad = ctx.createLinearGradient(0, -10, 25, 10);
                 headGrad.addColorStop(0, '#e74c3c'); headGrad.addColorStop(1, '#962d22');
                 ctx.fillStyle = headGrad;
                 
-                ctx.beginPath();
-                ctx.moveTo(0, -8);
-                ctx.lineTo(24, -14);
-                ctx.lineTo(34, -4);
-                ctx.lineTo(32, 8);
-                ctx.lineTo(4, 14);
-                ctx.closePath(); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(24, -14); ctx.lineTo(34, -4); ctx.lineTo(32, 8); ctx.lineTo(4, 14); ctx.closePath(); ctx.fill();
 
-                ctx.strokeStyle = '#f1c40f'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-                ctx.shadowColor = '#f1c40f';
+                ctx.strokeStyle = '#f1c40f'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.shadowColor = '#f1c40f';
                 ctx.beginPath(); ctx.moveTo(8, -12); ctx.quadraticCurveTo(-4, -24, -14, -20); ctx.stroke();
                 ctx.beginPath(); ctx.moveTo(14, -13); ctx.quadraticCurveTo(6, -22, 0, -20); ctx.stroke();
 
@@ -776,7 +1025,7 @@
             else if (currentEquip.hat === 'magic') { ctx.fillStyle = '#222'; ctx.fillRect(bird.x+6, bird.y-16, 32, 16); ctx.fillStyle = '#ff4757'; ctx.fillRect(bird.x, bird.y-2, 44, 4); } 
             else if (currentEquip.hat === 'astro') { ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.strokeStyle = '#00d2d3'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(bird.x + bird.width/2, bird.y + 6, 24, 0, Math.PI*2); ctx.fill(); ctx.stroke(); }
             else if (currentEquip.hat === 'devil') { ctx.fillStyle = '#ff1e1e'; ctx.beginPath(); ctx.moveTo(bird.x+10, bird.y); ctx.quadraticCurveTo(bird.x+4, bird.y-14, bird.x-2, bird.y-16); ctx.quadraticCurveTo(bird.x+6, bird.y-6, bird.x+14, bird.y); ctx.moveTo(bird.x+26, bird.y); ctx.quadraticCurveTo(bird.x+32, bird.y-14, bird.x+38, bird.y-16); ctx.quadraticCurveTo(bird.x+32, bird.y-6, bird.x+22, bird.y); ctx.fill(); }
-            else if (currentEquip.hat === 'crown') { ctx.fillStyle = '#ffd700'; ctx.shadowBlur = 10; ctx.shadowColor = 'gold'; ctx.beginPath(); ctx.moveTo(bird.x+4, bird.y+2); ctx.lineTo(bird.x+1, bird.y-14); ctx.lineTo(bird.x+11, bird.y-5); ctx.lineTo(bird.x+21, bird.y-18); ctx.lineTo(bird.x+31, bird.y-5); ctx.lineTo(bird.x+41, bird.y-14); ctx.lineTo(bird.x+38, bird.y+2); ctx.closePath(); ctx.fill(); }
+            else if (currentEquip.hat === 'crown') { ctx.fillStyle = '#ffd700'; ctx.shadowBlur = 10; ctx.shadowColor = 'gold'; ctx.beginPath(); ctx.moveTo(bird.x+4, bird.y+2); ctx.lineTo(bird.x+1, bird.y-14); ctx.lineTo(bird.x+11, bird.y-5); ctx.lineTo(bird.x+21, bird.y-18); ctx.lineTo(bird.x+31, bird.y-5); ctx.lineTo(bird.x+41, bird.y-14); ctx.shadowBlur = 0; ctx.closePath(); ctx.fill(); }
             ctx.restore();
 
             if(gameState === 'PLAYING' || gameState === 'PAUSED') {
@@ -797,8 +1046,8 @@
         function resetGame() { bird.y = canvas.height / 2 - 50; bird.velocity = 0; pipes = []; score = 0; frameCount = 0; fireTimer = 0; isBreathingFire = false; updateUI(); }
 
         function togglePause() {
-            if (gameState === 'PLAYING') { gameState = 'PAUSED'; document.getElementById('pauseBtn').innerText = '▶ Tiếp tục'; document.getElementById('screenMessage').innerText = 'ĐÃ TẠM DỪNG'; } 
-            else if (gameState === 'PAUSED') { gameState = 'PLAYING'; document.getElementById('pauseBtn').innerText = '⏸ Tạm dừng'; document.getElementById('screenMessage').innerText = ''; gameLoop(); }
+            if (gameState === 'PLAYING') { gameState = 'PAUSED'; document.getElementById('pauseBtn').innerText = '▶'; document.getElementById('screenMessage').innerText = 'ĐÃ TẠM DỪNG'; } 
+            else if (gameState === 'PAUSED') { gameState = 'PLAYING'; document.getElementById('pauseBtn').innerText = '⏸'; document.getElementById('screenMessage').innerText = ''; gameLoop(); }
         }
 
         function gameOver() {
@@ -811,32 +1060,38 @@
             let code = document.getElementById('codeInput').value.trim();
             if (code === 'cheat.game') { 
                 document.getElementById('cheatMenu').style.display = 'block'; 
-                togglePopup('settingsPopup'); 
+                showInputMessage('codeMsg', "Kích hoạt Menu Cheat thành công!", true);
+                setTimeout(() => togglePopup('settingsPopup'), 800);
+            } else {
+                showInputMessage('codeMsg', "Mã code không chính xác!");
             }
             document.getElementById('codeInput').value = '';
         }
 
         function activateAdminEffects() {
-            cheats.isAdmin = true; 
-            cheats.godMode = true;
+            cheats.isAdmin = true; cheats.godMode = true;
             document.getElementById('godModeToggle').checked = true;
             document.getElementById('adminMenu').style.display = 'block';
             document.getElementById('adminSkin').style.display = 'flex';
+            document.getElementById('adminWorm').style.display = 'flex';
             document.getElementById('adminHat').style.display = 'flex';
             document.getElementById('adminAura').style.display = 'flex';
+            document.getElementById('accountSettingsSection').style.display = 'block'; 
         }
 
         function deactivateAdminEffects() {
-            cheats.isAdmin = false; 
-            cheats.godMode = false;
+            cheats.isAdmin = false; cheats.godMode = false;
             document.getElementById('godModeToggle').checked = false;
             document.getElementById('adminMenu').style.display = 'none';
             document.getElementById('adminSkin').style.display = 'none';
+            document.getElementById('adminWorm').style.display = 'none';
             document.getElementById('adminHat').style.display = 'none';
             document.getElementById('adminAura').style.display = 'none';
         }
 
         function switchAuthTab(type) {
+            document.getElementById('loginMsg').style.display = 'none';
+            document.getElementById('registerMsg').style.display = 'none';
             document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
             if(type === 'login') {
@@ -846,6 +1101,26 @@
                 document.getElementById('tabRegisterBtn').classList.add('active');
                 document.getElementById('formRegister').classList.add('active');
             }
+        }
+
+        window.switchAdminTab = function(tabName) {
+            document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.admin-tab-content').forEach(c => c.classList.remove('active'));
+            
+            document.getElementById('btn-adm-tab-' + tabName).classList.add('active');
+            document.getElementById('adm-tab-' + tabName).classList.add('active');
+        }
+
+        window.updateRangeSpeed = function(sliderId, textId) {
+            let val = parseFloat(document.getElementById(sliderId).value);
+            document.getElementById(textId).innerText = val;
+            cheats.speed = val;
+        }
+
+        window.setAdminSpeedQuick = function(value) {
+            document.getElementById('adminSpeedInput').value = value;
+            document.getElementById('adminSpeedVal').innerText = value;
+            cheats.speed = value;
         }
 
         function renderLeaderboard() {
@@ -864,8 +1139,15 @@
 
         function updateUI() {
             document.getElementById('flagCount').innerText = currentUser === "adminflappygame" ? "∞" : flags;
-            document.getElementById('authBtn').innerText = `👤 ID: ${currentUser}`;
+            document.getElementById('authBtn').innerText = `👤 ${currentUser}`;
             
+            const accSection = document.getElementById('accountSettingsSection');
+            if(currentUser !== "Khách") {
+                accSection.style.display = 'block';
+            } else {
+                accSection.style.display = 'none';
+            }
+
             document.querySelectorAll(".shop-content button").forEach(btn => {
                 if(btn.id) {
                     let rawKey = btn.id.replace('btn-', '').replace('-', '_');
@@ -874,6 +1156,8 @@
                     if(rawKey.includes("gold")) costText = "50 🚩";
                     if(rawKey.includes("bat")) costText = "80 🚩";
                     if(rawKey.includes("cyber")) costText = "120 🚩";
+                    if(rawKey.includes("worm_electric")) costText = "35 🚩";
+                    if(rawKey.includes("worm_crystal")) costText = "70 🚩";
                     if(rawKey.includes("cap")) costText = "10 🚩";
                     if(rawKey.includes("witch")) costText = "30 🚩";
                     if(rawKey.includes("magic")) costText = "45 🚩";
@@ -891,7 +1175,7 @@
             });
 
             if (currentUser !== "adminflappygame") {
-                let currentOwned = (currentUser !== "Khách" && accountsDB[currentUser]) ? accountsDB[currentUser].owned : ['skin_normal', 'hat_none', 'aura_none'];
+                let currentOwned = (currentUser !== "Khách" && accountsDB[currentUser]) ? accountsDB[currentUser].owned : ['skin_normal', 'skin_worm_green', 'skin_worm_earth', 'hat_none', 'aura_none'];
                 currentOwned.forEach(itemKey => {
                     let btn = document.getElementById('btn-' + itemKey.replace('_', '-'));
                     if(btn) { btn.innerText = "Dùng"; btn.style.background = "#2ecc71"; }
@@ -913,30 +1197,23 @@
 
         function equipItem(type, item) {
             if (currentUser !== "adminflappygame") {
-                let currentOwned = (currentUser !== "Khách" && accountsDB[currentUser]) ? accountsDB[currentUser].owned : ['skin_normal', 'hat_none', 'aura_none'];
-                if(item !== 'normal' && item !== 'none' && !currentOwned.includes(type + '_' + item) && !cheats.isAdmin) {
-                    return;
-                }
+                let currentOwned = (currentUser !== "Khách" && accountsDB[currentUser]) ? accountsDB[currentUser].owned : ['skin_normal', 'skin_worm_green', 'skin_worm_earth', 'hat_none', 'aura_none'];
+                if(item !== 'normal' && item !== 'none' && item !== 'worm_green' && item !== 'worm_earth' && !currentOwned.includes(type + '_' + item) && !cheats.isAdmin) return;
             }
-            currentEquip[type] = item; 
-            updateUserData(); 
-            draw();
+            currentEquip[type] = item; updateUserData(); draw();
         }
 
         function toggleGodMode() { cheats.godMode = document.getElementById('godModeToggle').checked; }
-        function changeSpeed(id, max) { let v = parseFloat(document.getElementById(id).value); if(v>max) v=max; cheats.speed = v || 3.5; }
         function toggleMenuBody(id) { let b = document.getElementById(id + 'Body'); b.style.display = b.style.display === 'none' ? 'flex' : 'none'; }
         
         function togglePopup(id) { 
+            const textMsgs = document.querySelectorAll('.input-msg');
+            textMsgs.forEach(msg => msg.style.display = 'none');
             let e = document.getElementById(id); 
             let vis = e.style.display === 'block'; 
             document.querySelectorAll('.popup').forEach(p => p.style.display = 'none'); 
             e.style.display = vis ? 'none' : 'block'; 
-            
-            if (id === 'leaderboardPopup' && !vis) {
-                renderLeaderboard();
-            }
-            
+            if (id === 'leaderboardPopup' && !vis) renderLeaderboard();
             if (!vis && gameState === 'PLAYING') togglePause(); 
         }
         
